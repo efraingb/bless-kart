@@ -1,0 +1,6644 @@
+/**
+ * @fileoverview BLESS KART — Hoja de Estilos Principal (style.css)
+ *
+ * Estética celestial offline (oro, zafiro, rosa pacto, esmeralda y púrpura profundo) con
+ * tipografías del sistema, safe-area-inset, responsive móvil/desktop y `prefers-reduced-motion`.
+ *
+ * Mapa rápido de secciones:
+ *   - Variables CSS (`:root`): tipografías y paleta cromática Bless.
+ *   - Pantallas modales: Menú principal, Santuario de Corredores, Vitrina de Trofeos,
+ *     Crónicas/Historia, Devocional, Dedicatoria de Aniversario y Modal de Licencia.
+ *   - HUD en carrera: medallón de puesto + corona líder, duelo gap, barra de progreso,
+ *     Copiloto Ángel, minimapa, velocímetro SVG, badges de derrape/rebufo/overdrive,
+ *     combate (hitmarker central, Lock-On, badge x2, mini-ruleta), rayos cinéticos periféricos,
+ *     alertas laterales Rueda a Rueda y celebración final con confeti.
+ *
+ * Invariante: en `#hud.modo-celebracion .hud-celebracion` mantener `transform: none; left: 0; width: 100vw;`
+ * para no recortar el confeti `position: fixed`.
+ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* ==========================================================================
+     SISTEMA DE TIPOGRAFÍAS MAESTRAS (100% OFFLINE, ALTA FIDELIDAD ARCADE & SACRA)
+     ========================================================================== */
+  --font-arcade: 'Montserrat', 'Segoe UI Black', 'Arial Black', 'Trebuchet MS', 'Impact', system-ui, sans-serif;
+  --font-sacra: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', 'Georgia', 'Times New Roman', serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+
+  /* ==========================================================================
+     PALETA CELESTIAL DE ALTA GAMA: ORO SAGRADO, ZAFIRO BLESS & PACTO ETERNO
+     ========================================================================== */
+  /* 1. Oro de las Calles de la Nueva Jerusalén */
+  --oro-puro: #ffffff;
+  --oro-luz: #fef9c3;
+  --oro-brillante: #fde047;
+  --oro-medio: #facc15;
+  --oro-ambar: #f59e0b;
+  --oro-profundo: #b45309;
+  --oro-sombra: #78350f;
+  --oro-glow: rgba(250, 204, 21, 0.45);
+  --borde-dorado: rgba(253, 224, 71, 0.65);
+
+  /* 2. Celeste Zafiro & Mar de Cristal (Marca Bless) */
+  --celeste-hielo: #f0f9ff;
+  --celeste-luz: #bae6fd;
+  --celeste-brillante: #38bdf8;
+  --celeste-profundo: #0284c7;
+  --celeste-mar: #0369a1;
+  --celeste-glow: rgba(56, 189, 248, 0.45);
+  --borde-celeste: rgba(56, 189, 248, 0.55);
+
+  /* 3. Rosa Pacto & Aniversario Conyugal (Susi & Efraín) */
+  --rosa-pacto-luz: #fdf2f8;
+  --rosa-pacto-medio: #fce7f3;
+  --rosa-celestial: #f472b6;
+  --rosa-pacto-vibrante: #ec4899;
+  --rosa-pacto-profundo: #be185d;
+  --rosa-glow: rgba(236, 72, 153, 0.45);
+  --borde-rosa: rgba(244, 114, 182, 0.6);
+
+  /* 4. Esmeralda y Río de Agua de Vida */
+  --esmeralda-luz: #a7f3d0;
+  --esmeralda-brillante: #34d399;
+  --esmeralda-profunda: #059669;
+
+  /* 5. Sombras Celestiales y Profundidad Espacial */
+  --purpura-profundo: #090314;
+  --purpura-panel: rgba(24, 9, 44, 0.95);
+  --purpura-panel-borde: rgba(250, 204, 21, 0.45);
+  --blanco-luz: #fffbeb;
+  --texto-suave: #cbd5e1;
+  --sombra-3d: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--purpura-profundo);
+  color: var(--blanco-luz);
+  font-family: var(--font-ui);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* BARRAS DE DESPLAZAMIENTO AMPLIAS Y FÁCILES DE TOMAR EN ORO Y ZAFIRO */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 6, 30, 0.78);
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.22);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #d97706 100%);
+  border-radius: 999px;
+  border: 3px solid rgba(15, 6, 30, 0.78);
+  min-height: 48px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
+  border-color: rgba(15, 6, 30, 0.55);
+}
+::-webkit-scrollbar-thumb:active {
+  background: #fde047;
+  border-color: rgba(15, 6, 30, 0.4);
+}
+
+/* CLASE DE ACCESIBILIDAD PARA LECTORES DE PANTALLA */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+canvas {
+  display: block;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#canvas-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 95px rgba(24, 9, 44, 0.38), inset 0 0 24px rgba(254, 240, 138, 0.10);
+  background: radial-gradient(circle at 50% 45%, transparent 62%, rgba(251, 191, 36, 0.05) 86%, rgba(15, 7, 32, 0.24) 100%);
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* PANTALLAS MODALES */
+.pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(0.8rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) max(0.8rem, env(safe-area-inset-bottom)) max(0.8rem, env(safe-area-inset-left));
+  background: radial-gradient(circle at center, rgba(88, 28, 135, 0.52) 0%, rgba(18, 5, 36, 0.85) 100%);
+  backdrop-filter: blur(5px);
+}
+
+.panel-celestial {
+  width: min(94vw, 620px);
+  max-height: 94vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: auto;
+  scrollbar-color: #facc15 rgba(15, 6, 30, 0.78);
+  background: linear-gradient(165deg, rgba(28, 10, 52, 0.96) 0%, rgba(14, 5, 28, 0.98) 100%);
+  border: 2px solid var(--borde-dorado);
+  border-radius: 1.35rem;
+  padding: 1.05rem 1.35rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(250, 204, 21, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+/* Jerarquía explícita de capas modales (evita que modales de Historia/Lore queden detrás de Resultados o Tienda) */
+#modal-dedicatoria,
+#modal-licencia,
+#modal-discipulado,
+#modal-trofeos,
+#modal-cronicas-historia {
+  z-index: 36;
+}
+
+#modal-lore-personaje {
+  z-index: 38;
+}
+
+#modal-prologo-historia,
+#modal-epilogo-historia {
+  z-index: 42;
+}
+
+.panel-ancho {
+  width: min(96vw, 860px);
+}
+
+.panel-compacto {
+  width: min(90vw, 420px);
+}
+
+.insignia-superior {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--oro-brillante);
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid var(--borde-dorado);
+  padding: 0.25rem 0.95rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+}
+
+.titulo-principal {
+  font-family: var(--font-arcade);
+  font-size: clamp(1.8rem, 4.8vw, 2.65rem);
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+  margin-bottom: 0.25rem;
+}
+
+/* MARCA BLESS — LOGOTIPO VECTORIAL SVG Y CRÉDITOS */
+.marca-bless-emblema {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+/* CONTENEDOR DEL LOGO VECTORIAL SVG CON FLOTACIÓN CELESTIAL */
+.logo-svg-wrapper {
+  width: 100%;
+  max-width: 460px;
+  margin: 0.15rem auto 0.45rem auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center center;
+  animation: flotarLogoCelestial 4.2s ease-in-out infinite alternate;
+}
+
+.logo-svg-grafico {
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.4)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+
+.logo-svg-wrapper:hover .logo-svg-grafico {
+  transform: scale(1.025);
+  filter: drop-shadow(0 0 32px rgba(250, 204, 21, 0.65)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.6)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.8));
+}
+
+@keyframes flotarLogoCelestial {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.4deg);
+  }
+  100% {
+    transform: translateY(-8px) rotate(-0.4deg);
+  }
+}
+
+.creditos-menu-contenedor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  margin-bottom: 0.65rem;
+}
+
+.credito-creador-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  color: #e0f2fe;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(88, 28, 135, 0.32));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 0.24rem 0.95rem;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25);
+}
+
+.credito-creador-badge strong {
+  color: #38bdf8;
+  font-weight: 800;
+}
+
+/* DEDICATORIA ESPECIAL DE ANIVERSARIO PARA SUSI */
+.dedicatoria-amor-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  color: #fdf2f8;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(168, 85, 247, 0.26), rgba(56, 189, 248, 0.22));
+  border: 1.5px solid rgba(244, 114, 182, 0.65);
+  border-radius: 999px;
+  padding: 0.35rem 1.15rem;
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.30), 0 0 12px rgba(244, 114, 182, 0.25);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background 0.22s ease;
+  animation: pulsoAmorDedicatoria 3.4s ease-in-out infinite;
+}
+
+@keyframes pulsoAmorDedicatoria {
+  0%, 100% {
+    box-shadow: 0 4px 16px rgba(236, 72, 153, 0.3), 0 0 10px rgba(244, 114, 182, 0.2);
+    border-color: rgba(244, 114, 182, 0.65);
+  }
+  50% {
+    box-shadow: 0 6px 24px rgba(236, 72, 153, 0.55), 0 0 18px rgba(244, 114, 182, 0.45);
+    border-color: #f472b6;
+  }
+}
+
+.dedicatoria-amor-badge:hover,
+.dedicatoria-amor-badge:focus-visible {
+  transform: translateY(-2.5px) scale(1.025);
+  box-shadow: 0 8px 26px rgba(236, 72, 153, 0.58), 0 0 20px rgba(244, 114, 182, 0.48);
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.38), rgba(168, 85, 247, 0.38), rgba(56, 189, 248, 0.3));
+  outline: none;
+}
+
+.dedicatoria-amor-badge strong {
+  color: #f472b6;
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+}
+
+.dedicatoria-amor-badge em {
+  color: #fef08a;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.panel-dedicatoria {
+  width: min(94vw, 580px);
+  background: linear-gradient(160deg, rgba(50, 10, 65, 0.96), rgba(20, 5, 40, 0.98));
+  border: 2px solid #f472b6;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 32px rgba(236, 72, 153, 0.35);
+  text-align: center;
+}
+
+.titulo-dedicatoria {
+  background: linear-gradient(180deg, #ffffff 0%, #f472b6 60%, #ec4899 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  text-shadow: 0 0 20px rgba(236, 72, 153, 0.5) !important;
+}
+
+.subtitulo-dedicatoria {
+  color: #fbcfe8;
+  font-size: 0.92rem;
+  margin-bottom: 1.1rem;
+  line-height: 1.45;
+}
+
+.pergamino-dedicatoria {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  border-radius: 0.85rem;
+  padding: 1.15rem 1.35rem;
+  backdrop-filter: blur(8px);
+}
+
+.parrafo-dedicatoria {
+  font-family: var(--font-sacra);
+  color: #fdf2f8;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-bottom: 0.85rem;
+}
+
+.firma-dedicatoria {
+  font-family: var(--font-sacra);
+  margin-top: 1.1rem;
+  margin-bottom: 0.2rem;
+  font-size: 1.05rem;
+  color: #fef08a;
+  text-align: right;
+  border-top: 1px solid rgba(244, 114, 182, 0.25);
+  padding-top: 0.75rem;
+}
+
+.firma-dedicatoria strong {
+  color: #f472b6;
+}
+
+.subtitulo-menu {
+  color: #bae6fd;
+  font-size: 0.92rem;
+  margin-bottom: 0.85rem;
+}
+
+/* CAJA DE VERSÍCULO BÍBLICO */
+.caja-versiculo {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.12) 0%, rgba(56, 189, 248, 0.08) 50%, rgba(244, 114, 182, 0.1) 100%);
+  border-left: 4px solid var(--oro-brillante);
+  border-right: 1px solid rgba(253, 224, 71, 0.35);
+  border-top: 1px solid rgba(253, 224, 71, 0.25);
+  border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+  border-radius: 0.85rem;
+  padding: 0.75rem 1.05rem;
+  margin-bottom: 0.95rem;
+  font-family: var(--font-sacra);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #fef9c3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.caja-versiculo cite {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-arcade);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--oro-brillante);
+}
+
+.resumen-perfil {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.95rem;
+}
+
+.stat-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(253, 224, 71, 0.35);
+  border-radius: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-arcade);
+  font-size: 0.88rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.stat-pill .etiqueta {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fbcfe8;
+  margin-bottom: 0.1rem;
+}
+
+/* SELECTOR DE CIRCUITO */
+.selector-pista-bloque {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(253, 224, 71, 0.4);
+  border-radius: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.95rem;
+}
+
+.etiqueta-pista {
+  display: block;
+  font-family: var(--font-arcade);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--oro-brillante);
+  margin-bottom: 0.35rem;
+}
+
+#select-pista {
+  width: 100%;
+  background: #1e0b36;
+  color: var(--blanco-luz);
+  border: 1.5px solid var(--oro-brillante);
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.subtitulo-pista {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: #a7f3d0;
+}
+
+.acciones-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  width: 100%;
+}
+
+.acciones-menu > .btn-primario {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-celestial {
+  appearance: none;
+  font-family: var(--font-arcade);
+  border: 1.5px solid var(--borde-dorado);
+  border-radius: 0.85rem;
+  padding: 0.72rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--blanco-luz);
+  background: linear-gradient(180deg, rgba(46, 16, 101, 0.88) 0%, rgba(28, 10, 58, 0.94) 100%);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-celestial:hover:not(:disabled),
+.btn-celestial:focus-visible:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  box-shadow: 0 8px 22px rgba(250, 204, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  outline: none;
+}
+
+.btn-celestial:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-celestial:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 35%, #f59e0b 75%, #d97706 100%);
+  color: #1a052e;
+  border: 2px solid #fef08a;
+  font-size: 1.12rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.48), inset 0 1px 0 #ffffff;
+}
+
+.btn-primario:hover:not(:disabled),
+.btn-primario:focus-visible:not(:disabled) {
+  color: #1a052e;
+  box-shadow: 0 10px 28px rgba(250, 204, 21, 0.65), inset 0 1px 0 #ffffff;
+}
+
+.acciones-secundarias-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.6rem !important;
+  width: 100% !important;
+}
+
+.acciones-secundarias-grid > .btn-grid-item {
+  width: 100% !important;
+  min-height: 2.95rem !important;
+  margin: 0 !important;
+  padding: 0.6rem 0.85rem !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  white-space: nowrap;
+  border-radius: 0.8rem !important;
+  background: linear-gradient(180deg, rgba(30, 22, 62, 0.88) 0%, rgba(17, 12, 38, 0.94) 100%) !important;
+  border: 1.5px solid rgba(253, 224, 71, 0.38) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.acciones-secundarias-grid > .btn-grid-item:hover {
+  background: linear-gradient(180deg, rgba(48, 34, 96, 0.92) 0%, rgba(28, 19, 62, 0.96) 100%) !important;
+  border-color: #fde047 !important;
+  color: #fef08a !important;
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.btn-secundario {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.78) 0%, rgba(15, 23, 42, 0.88) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  font-size: 0.8rem;
+  padding: 0.48rem 0.75rem;
+}
+
+.ajustes-desplegable {
+  margin-top: 0.2rem;
+  border-top: 1px solid rgba(253, 224, 71, 0.18);
+  padding-top: 0.65rem;
+  width: 100%;
+}
+
+.btn-ajustes-toggle {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  font-family: var(--font-arcade);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.75rem;
+  padding: 0.48rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-ajustes-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.btn-ajustes-toggle::marker {
+  content: "";
+}
+
+.btn-ajustes-toggle:hover {
+  color: var(--oro-brillante);
+  border-color: var(--borde-dorado);
+  background: rgba(30, 41, 59, 0.75);
+}
+
+.ajustes-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+  margin-bottom: 0.15rem;
+}
+
+.campo-ajuste {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
+.campo-ajuste select {
+  background: #2e1065;
+  color: var(--blanco-luz);
+  border: 1px solid var(--oro-brillante);
+  border-radius: 0.5rem;
+  padding: 0.38rem 0.55rem;
+  font-weight: 600;
+}
+
+.guia-controles {
+  font-size: 0.78rem;
+  color: #e9d5ff;
+  line-height: 1.45;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.74rem;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--borde-dorado);
+  border-radius: 0.3rem;
+  margin: 0 0.08rem;
+}
+
+/* TIENDA */
+.cabecera-tienda {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.saldo-tienda {
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid var(--oro-brillante);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+}
+
+.grid-personajes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.tarjeta-personaje {
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px solid rgba(253, 224, 71, 0.3);
+  border-radius: 1rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.tarjeta-personaje.seleccionado {
+  border-color: var(--oro-brillante);
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.35);
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.avatar-color {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+.info-personaje h3 {
+  font-size: 1.1rem;
+  color: var(--oro-brillante);
+}
+
+.subtitulo-personaje {
+  font-size: 0.8rem;
+  color: #f9a8d4;
+  margin-bottom: 0.5rem;
+}
+
+.stats-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-size: 0.76rem;
+  margin-bottom: 0.5rem;
+}
+
+.stats-barras .barra {
+  height: 0.42rem;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.1rem;
+}
+
+.stats-barras .barra i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #fde047, #f472b6);
+}
+
+.estado-personaje {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fde047;
+}
+
+/* HUD (Inspirado en el Arte Conceptual y Video Gameplay) */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  padding: max(0.65rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right)) max(0.65rem, env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hud-superior {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  position: relative;
+  z-index: 14;
+}
+
+/* ESQUINA SUPERIOR IZQUIERDA: Medallón del Piloto + Puesto (3/8) + Barra de Impulso */
+.hud-medallon-piloto {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.88));
+  border: 2.5px solid #60a5fa;
+  border-radius: 999px 1.1rem 1.1rem 999px;
+  padding: 0.25rem 0.85rem 0.25rem 0.28rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.avatar-medallon {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fde047, #b45309);
+  border: 3px solid #fde047;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.6);
+  flex-shrink: 0;
+}
+
+.medallon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 5.4rem;
+}
+
+.medallon-puesto-caja {
+  line-height: 1;
+}
+
+.hud-valor-grande {
+  font-family: var(--font-arcade);
+  font-style: italic;
+  font-size: 1.72rem;
+  font-weight: 950;
+  color: var(--oro-brillante);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 10px rgba(250, 204, 21, 0.4);
+}
+
+.barra-impulso-contenedor {
+  width: 100%;
+  height: 0.52rem;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid var(--borde-dorado);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.barra-impulso-relleno {
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+  border-radius: 999px;
+  transition: width 0.08s linear;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
+}
+
+.velocimetro-mini {
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #bae6fd;
+  letter-spacing: 0.04em;
+}
+
+/* CENTRO SUPERIOR: Cronómetro + Vuelta (LAP 2/3) + ¡¡REBASES DE FE!! BOOST! */
+.hud-centro-columna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hud-banner-central {
+  font-family: var(--font-arcade);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(24, 9, 44, 0.92));
+  border: 2px solid var(--borde-dorado);
+  border-radius: 0.5rem 0.5rem 1.25rem 1.25rem;
+  padding: 0.35rem 1.45rem 0.42rem;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 15px rgba(250, 204, 21, 0.25);
+  min-width: 10rem;
+}
+
+.hud-tiempo-central {
+  display: block;
+  font-family: var(--font-arcade);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.42rem;
+  font-weight: 950;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.hud-vuelta-central {
+  font-family: var(--font-arcade);
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #e2e8f0;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hud-vuelta-central strong {
+  color: var(--oro-brillante);
+  font-size: 1.02rem;
+}
+
+/* Letrero de fuego: ¡¡REBASES DE FE!! BOOST! */
+@keyframes latidoFuego {
+  0% { transform: scale(0.88); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1.0); }
+}
+
+.hud-rebase-fe {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.92), rgba(245, 158, 11, 0.95));
+  border: 2px solid #fef08a;
+  border-radius: 0.85rem;
+  padding: 0.3rem 1.1rem;
+  text-align: center;
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.85);
+  animation: latidoFuego 0.35s ease-out;
+}
+
+.hud-rebase-fe span {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.hud-rebase-fe strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(153, 27, 27, 0.95);
+}
+
+/* SEÑAL VISUAL DE CONTRAVÍA (WRONG WAY) */
+@keyframes alertaContravia {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.9), 0 0 14px rgba(250, 204, 21, 0.7);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 52px rgba(239, 68, 68, 1), 0 0 24px rgba(250, 204, 21, 0.95);
+  }
+}
+
+@keyframes flechaGiroOscila {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-22deg) scale(1.22);
+  }
+}
+
+.hud-aviso-contravia {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.95), rgba(153, 27, 27, 0.98));
+  border: 3px solid #facc15;
+  border-radius: 1.15rem;
+  padding: 0.55rem 1.45rem;
+  box-shadow: 0 0 35px rgba(239, 68, 68, 0.9), inset 0 0 15px rgba(254, 240, 138, 0.4);
+  animation: alertaContravia 0.75s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 25;
+  margin-top: 0.35rem;
+}
+
+.contravia-icono-box {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 2.1rem;
+}
+
+.icono-flecha-retorno {
+  display: inline-block;
+  animation: flechaGiroOscila 0.75s infinite ease-in-out;
+}
+
+.contravia-textos {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.contravia-titulo {
+  font-size: 1.25rem;
+  font-weight: 950;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(254, 240, 138, 0.6);
+  line-height: 1.1;
+}
+
+.contravia-subtitulo {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #fef08a;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* ESQUINA SUPERIOR DERECHA: Minimapa Circular con Aro de Oro + Pausa */
+.hud-derecha-superior {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.contenedor-minimapa {
+  background: radial-gradient(circle, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+  border: 3.5px solid var(--oro-brillante);
+  border-radius: 50%;
+  padding: 0.18rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 15px rgba(250, 204, 21, 0.4);
+  overflow: hidden;
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contenedor-minimapa canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.btn-hud-interactivo {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.88);
+  color: var(--oro-brillante);
+  border: 2px solid var(--oro-brillante);
+  border-radius: 0.75rem;
+  width: 2.65rem;
+  height: 2.65rem;
+  font-size: 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.hud-evento-rival {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid #38bdf8;
+  color: #bae6fd;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hud-versiculo-banner {
+  max-width: min(92vw, 560px);
+  background: rgba(38, 12, 78, 0.88);
+  border: 1px solid var(--oro-brillante);
+  color: #fef9c3;
+  padding: 0.42rem 0.95rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+@keyframes pulsoItem {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.pulso-item {
+  animation: pulsoItem 0.35s ease;
+}
+
+.cuenta-regresiva {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 900;
+  color: var(--oro-brillante);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.8), 0 0 35px #ec4899;
+}
+
+/* FILA INFERIOR DEL HUD */
+.hud-inferior-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: auto;
+  position: relative;
+  z-index: 14;
+}
+
+/* ESQUINA INFERIOR IZQUIERDA: Casilla Cuadrada Azul/Oro de Poder (Shofar, Alas, etc.) */
+.hud-poder-esquina {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+}
+
+.nombre-item-esquina {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  background: rgba(15, 23, 42, 0.72);
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(253, 224, 71, 0.4);
+}
+
+.hud-item-caja-cuadrada {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.95rem;
+  background: radial-gradient(circle at 50% 35%, #38bdf8, #1d4ed8 70%, #0f172a);
+  border: 3px solid rgba(148, 163, 184, 0.75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hud-item-caja-cuadrada.tiene-item {
+  border-color: var(--oro-brillante);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.8), inset 0 0 18px rgba(254, 240, 138, 0.55);
+}
+
+.hud-item-caja-cuadrada:active,
+.hud-item-caja-cuadrada.activo {
+  transform: scale(0.93);
+}
+
+.icono-item {
+  font-size: 2.35rem;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+}
+
+.aviso-terreno {
+  background: rgba(6, 78, 59, 0.92);
+  border: 1.5px solid #34d399;
+  color: #a7f3d0;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* VELOCÍMETRO SUTIL CELESTIAL (Marca Bless) */
+.hud-tacometro-sutil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.76), rgba(2, 6, 23, 0.88));
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  border-radius: 1.1rem;
+  padding: 0.28rem 0.65rem 0.35rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), 0 0 15px rgba(56, 189, 248, 0.22);
+  backdrop-filter: blur(6px);
+  position: relative;
+  pointer-events: none;
+  min-width: 116px;
+  user-select: none;
+}
+
+.taco-contenedor-arco {
+  position: relative;
+  width: 110px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.taco-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.taco-arco-relleno {
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.taco-aguja {
+  transition: x2 0.08s ease-out, y2 0.08s ease-out;
+  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.85));
+}
+
+.taco-lectura-digital {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.taco-kmh-num {
+  font-family: var(--font-arcade);
+  font-size: 1.25rem;
+  font-weight: 950;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.85), 0 2px 4px rgba(0, 0, 0, 0.9);
+  letter-spacing: -0.02em;
+}
+
+.taco-kmh-unidad {
+  font-family: var(--font-arcade);
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.12em;
+  margin-top: 0.1rem;
+}
+
+.taco-boost-badge {
+  font-family: var(--font-arcade);
+  font-size: 0.62rem;
+  font-weight: 950;
+  color: #ffffff;
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.85);
+  animation: pulsoBoost 0.4s infinite alternate;
+  margin-top: 0.15rem;
+}
+
+@keyframes pulsoBoost {
+  from { transform: scale(0.95); opacity: 0.9; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+/* ESQUINA INFERIOR DERECHA: Monedas + Clasificación en Vivo Top 3 */
+.hud-clasificacion-esquina {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.38rem;
+}
+
+.hud-monedas-pill {
+  font-family: var(--font-arcade);
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.96));
+  border: 2px solid var(--borde-dorado);
+  border-radius: 999px;
+  padding: 0.25rem 0.9rem;
+  font-size: 1.18rem;
+  font-weight: 950;
+  color: var(--oro-brillante);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 10px rgba(250, 204, 21, 0.25);
+}
+
+.hud-tabla-posiciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 10.5rem;
+}
+
+.fila-lider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.86), rgba(30, 41, 59, 0.92));
+  border: 1.5px solid rgba(253, 224, 71, 0.45);
+  border-radius: 0.45rem;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.74rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.fila-lider.es-jugador {
+  border-color: var(--oro-brillante);
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.88), rgba(30, 41, 59, 0.95));
+}
+
+.lider-puesto {
+  font-weight: 900;
+  font-size: 0.86rem;
+  color: var(--oro-brillante);
+  min-width: 1.1rem;
+}
+
+.lider-nombre {
+  flex: 1;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.lider-color-dot {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.25rem;
+  border: 1.5px solid #ffffff;
+  flex-shrink: 0;
+}
+
+/* ZONAS TÁCTILES DE GRAN ALTURA Y TOQUE CENTRAL (Siempre activas en PC táctil, tablet y móvil) */
+.zonas-tactiles-pantalla {
+  position: fixed;
+  top: 4.5rem;
+  bottom: 5.5rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.zona-lateral {
+  pointer-events: auto;
+  touch-action: none;
+  width: clamp(4.2rem, 15vw, 7.5rem);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.zona-lateral:hover,
+.zona-lateral.activo {
+  background: transparent;
+}
+
+.icono-zona {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 900;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.etiqueta-zona {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  opacity: 0.85;
+}
+
+.zona-centro-poder {
+  pointer-events: auto;
+  touch-action: none;
+  flex: 1;
+  margin: 0 0.75rem;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.etiqueta-centro-poder {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(254, 240, 138, 0.72);
+  background: rgba(24, 7, 52, 0.45);
+  border: 1px dashed rgba(253, 224, 71, 0.35);
+  padding: 0.22rem 0.75rem;
+  border-radius: 999px;
+}
+
+.zona-centro-poder.activo .etiqueta-centro-poder {
+  background: rgba(250, 204, 21, 0.65);
+  color: #1e0b36;
+}
+
+/* CONTROLES TÁCTILES INFERIORES ADICIONALES */
+.controles-tactiles {
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  margin-top: 0.6rem;
+  position: relative;
+  z-index: 12;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 820px) {
+  .controles-tactiles {
+    display: flex;
+  }
+}
+
+.grupo-volante {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.grupo-pedales {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.fila-pedales {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.btn-touch {
+  pointer-events: auto;
+  touch-action: none;
+  width: 4.1rem;
+  height: 4.1rem;
+  border-radius: 1rem;
+  border: 2px solid var(--oro-brillante);
+  background: rgba(59, 7, 100, 0.82);
+  color: var(--blanco-luz);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.btn-touch.activo {
+  background: var(--oro-medio);
+  color: #1e0b36;
+  transform: scale(0.95);
+}
+
+.btn-touch-gas {
+  background: rgba(217, 119, 6, 0.88);
+  font-size: 0.95rem;
+}
+
+.btn-touch-freno {
+  background: rgba(190, 24, 93, 0.85);
+  font-size: 0.85rem;
+}
+
+.btn-touch-poder {
+  width: 8.85rem;
+  height: 3.1rem;
+  font-size: 0.95rem;
+  background: linear-gradient(135deg, #9333ea, #db2777);
+}
+
+/* RESULTADOS */
+.lista-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1.5px solid rgba(253, 224, 71, 0.35);
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.fila-resultado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-arcade);
+  font-size: 0.96rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 0.42rem;
+}
+
+.fila-resultado strong {
+  color: var(--oro-brillante);
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.aviso-desbloqueo {
+  color: #fde047;
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+/* DONES ESPIRITUALES Y LORE EN TIENDA */
+.badge-don-tienda {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fef08a;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  margin-top: 0.3rem;
+  text-align: left;
+}
+
+.btn-ver-lore {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid rgba(253, 224, 71, 0.4);
+  color: #fde047;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  margin-top: 0.35rem;
+  transition: all 0.2s ease;
+}
+
+.btn-ver-lore:hover {
+  background: rgba(253, 224, 71, 0.2);
+  border-color: #fde047;
+}
+
+/* MODAL DE HISTORIA Y DON */
+.lore-don-bloque {
+  background: rgba(253, 224, 71, 0.12);
+  border: 1px solid rgba(253, 224, 71, 0.4);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  text-align: left;
+}
+
+.insignia-don {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: #fef08a;
+  background: rgba(217, 119, 6, 0.45);
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  margin-bottom: 0.3rem;
+}
+
+.lore-don-bloque strong {
+  display: block;
+  font-size: 1rem;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+.lore-don-bloque p {
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+
+/* MATCHMAKING MULTIJUGADOR SIMULADO */
+.grid-matchmaking {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+  margin: 0.85rem 0;
+  max-height: 48vh;
+  overflow-y: auto;
+}
+
+.matchmaking-piloto {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.matchmaking-piloto.es-tu {
+  border-color: #fde047;
+  background: rgba(250, 204, 21, 0.15);
+}
+
+.piloto-dot-estado {
+  font-size: 0.65rem;
+}
+
+.piloto-info-multi strong {
+  display: block;
+  color: #ffffff;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.piloto-info-multi span {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.70rem;
+}
+
+.matchmaking-barra-caja {
+  width: 100%;
+  height: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.matchmaking-barra-relleno {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #fde047);
+  transition: width 0.3s ease;
+}
+
+/* CHAT DE ALIENTO MULTIJUGADOR SIMULADO */
+.hud-multi-chat {
+  position: absolute;
+  bottom: 5.6rem;
+  left: 1.2rem;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  pointer-events: none;
+  max-width: min(85vw, 340px);
+}
+
+.mensaje-chat-item {
+  background: rgba(20, 5, 45, 0.88);
+  border-left: 3px solid #38bdf8;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  color: #ffffff;
+  font-size: 0.80rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  animation: deslizarChat 0.3s ease forwards;
+}
+
+.mensaje-chat-item strong {
+  color: #fde047;
+  margin-right: 0.35rem;
+}
+
+@keyframes deslizarChat {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CELEBRACIÓN DE GIRO TRIUNFAL */
+/* CINTILLO SUPERIOR DE GIRO TRIUNFAL 3D */
+.hud-celebracion {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  background: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(253, 224, 71, 0.85);
+  border-radius: 9999px;
+  padding: 0.45rem 1.35rem;
+  box-shadow: 0 0 25px rgba(250, 204, 21, 0.35);
+  width: auto;
+  max-width: 94vw;
+  pointer-events: auto;
+  animation: pulsoCelebracion 2s infinite alternate ease-in-out;
+}
+
+.celebracion-cintillo-superior {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+}
+
+.icono-triunfo {
+  font-size: 1.25rem;
+}
+
+.titulo-celebracion {
+  font-size: clamp(0.88rem, 2.2vw, 1.12rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 70%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+.subtitulo-celebracion {
+  font-size: 0.82rem;
+  color: #f1f5f9;
+  opacity: 0.92;
+}
+
+.btn-saltar-triunfo {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.9), rgba(202, 138, 4, 0.95));
+  color: #0f172a;
+  border: 1px solid #fef08a;
+  border-radius: 9999px;
+  padding: 0.3rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-saltar-triunfo:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.6);
+}
+
+@keyframes pulsoCelebracion {
+  0% { transform: translateX(-50%) scale(0.99); box-shadow: 0 0 20px rgba(250, 204, 21, 0.25); }
+  100% { transform: translateX(-50%) scale(1.01); box-shadow: 0 0 35px rgba(250, 204, 21, 0.55); }
+}
+
+/* ------------------------------------------------------------- */
+/* SISTEMA DE DISCIPULADO Y RETENCIÓN DIARIA                    */
+/* ------------------------------------------------------------- */
+.btn-discipulado-destacado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-weight: 800;
+}
+
+.badge-racha {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+  letter-spacing: 0.02em;
+}
+
+.panel-discipulado {
+  max-width: 680px;
+  width: 95%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.95), rgba(15, 23, 42, 0.97));
+  border: 2px solid rgba(125, 211, 252, 0.45);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7), inset 0 0 35px rgba(56, 189, 248, 0.15);
+  text-align: left;
+}
+
+.cabecera-discipulado {
+  text-align: center;
+  margin-bottom: 1.15rem;
+}
+
+/* Racha de Fidelidad */
+.bloque-racha-fidelidad {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1.5px solid rgba(250, 204, 21, 0.4);
+  border-radius: 1rem;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.racha-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.racha-icono-fuego {
+  font-size: 1.4rem;
+  margin-right: 0.25rem;
+}
+
+.btn-reclamar-racha {
+  padding: 0.4rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #0f172a;
+  border-radius: 999px;
+  border: 1px solid #fef08a;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-reclamar-racha:hover:not(:disabled) {
+  transform: scale(1.04);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
+}
+
+.btn-reclamar-racha:disabled {
+  opacity: 0.6;
+  background: #334155;
+  color: #94a3b8;
+  border-color: #475569;
+  cursor: default;
+}
+
+.racha-semana-pills {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.45rem;
+}
+
+.racha-dia-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.45rem 0.2rem;
+  border-radius: 0.65rem;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  color: #94a3b8;
+  transition: all 0.2s ease;
+}
+
+.racha-dia-item.completado {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+.racha-dia-item.activo-hoy {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: #f59e0b;
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+.racha-dia-num {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.racha-dia-monedas {
+  font-size: 0.68rem;
+  opacity: 0.9;
+  margin-top: 0.15rem;
+}
+
+/* Tarjeta Devocional de Hoy */
+.tarjeta-devocional-hoy {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.devocional-tema-badge {
+  display: inline-block;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid #38bdf8;
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.devocional-titulo {
+  font-family: var(--font-arcade);
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #f8fafc;
+  margin: 0 0 0.75rem 0;
+  line-height: 1.3;
+}
+
+.devocional-versiculo {
+  margin: 0.75rem 0 1rem 0;
+  border-left-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.08);
+}
+
+.subtitulo-seccion-dev {
+  font-family: var(--font-arcade);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fde047;
+  margin: 0.75rem 0 0.25rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.texto-reflexion {
+  font-family: var(--font-sacra);
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: #e2e8f0;
+  margin: 0 0 0.5rem 0;
+}
+
+.texto-oracion {
+  font-family: var(--font-sacra);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #bae6fd;
+  font-style: italic;
+  background: rgba(14, 165, 233, 0.1);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.65rem;
+  border-left: 3px solid #60a5fa;
+  margin: 0.25rem 0 0 0;
+}
+
+/* Tarjeta Desafío Diario */
+.tarjeta-desafio-diario {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  border-radius: 0.95rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.desafio-icono-box {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.75rem;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid #c084fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.desafio-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.desafio-subtitulo {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #c084fc;
+  letter-spacing: 0.05em;
+  display: block;
+}
+
+.desafio-nombre {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #f8fafc;
+  display: block;
+  margin: 0.1rem 0;
+}
+
+.desafio-descripcion {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.desafio-estado-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.badge-premio-desafio {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.estado-desafio-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.4);
+  color: #cbd5e1;
+}
+
+.estado-desafio-pill.completado {
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid #10b981;
+  color: #6ee7b7;
+}
+
+/* Colección de Sabiduría (Perlas de Fe) */
+.bloque-coleccion-sabiduria {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.95rem;
+  padding: 0.9rem;
+}
+
+.cabecera-coleccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  margin-bottom: 0.65rem;
+}
+
+.contador-gemas {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.15);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.grid-gemas-sabiduria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.55rem;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.tarjeta-gema-sabiduria {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.tarjeta-gema-sabiduria:hover {
+  border-color: #fde047;
+  transform: translateY(-2px);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.tarjeta-gema-sabiduria strong {
+  display: block;
+  color: #fef08a;
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+}
+
+.tarjeta-gema-sabiduria cite {
+  display: block;
+  font-size: 0.68rem;
+  color: #38bdf8;
+  margin-top: 0.3rem;
+  font-style: normal;
+}
+
+/* Resultados: Banner de Desafío Cumplido */
+.res-desafio-banner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.35));
+  border: 1.5px solid #10b981;
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  margin: 0.8rem 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #a7f3d0;
+  text-align: center;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+  animation: pulsoCelebracion 1.8s ease-in-out infinite alternate;
+}
+
+.res-mensaje-discipulado {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #bae6fd;
+  margin: 0.6rem 0;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   MODO HISTORIA: LA GRAN JORNADA DEL PEREGRINO
+   ========================================================================== */
+.modo-juego-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0.6rem 0;
+  width: 100%;
+}
+
+.tab-modo {
+  flex: 1;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.65rem;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.tab-modo:hover {
+  background: rgba(51, 65, 85, 0.85);
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.tab-modo.activo {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(217, 119, 6, 0.35));
+  border-color: #facc15;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.28);
+}
+
+.tarjeta-progreso-historia {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 75, 0.78));
+  border: 1.5px solid rgba(250, 204, 21, 0.4);
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  margin: 0.4rem 0 0.8rem 0;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
+.progreso-historia-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.35rem;
+}
+
+.progreso-historia-header strong {
+  font-size: 0.96rem;
+  color: #fef08a;
+  letter-spacing: 0.01em;
+}
+
+.historia-subtitulo {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.35;
+}
+
+.barra-progreso-historia-bg {
+  width: 100%;
+  height: 0.55rem;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.35rem 0;
+}
+
+.barra-progreso-historia-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #facc15, #f59e0b);
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+  transition: width 0.4s ease;
+}
+
+.historia-info-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #93c5fd;
+  margin-top: 0.35rem;
+}
+
+/* Modales de Historia (Prólogo y Epílogo) */
+.panel-historia {
+  max-width: 580px;
+  width: 92vw;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.95), rgba(49, 15, 60, 0.92));
+  border: 2px solid #facc15;
+  box-shadow: 0 0 35px rgba(250, 204, 21, 0.3), 0 10px 40px rgba(0, 0, 0, 0.6);
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.25rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.prologo-encabezado, .epilogo-encabezado {
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.prologo-encabezado .titulo-principal, .epilogo-encabezado .titulo-principal {
+  font-size: 1.55rem;
+  line-height: 1.25;
+  margin: 0.3rem 0;
+}
+
+.prologo-mision-caja {
+  display: flex;
+  justify-content: center;
+  margin: 0.4rem 0 0.6rem 0;
+}
+
+.badge-objetivo-historia {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.3), rgba(217, 119, 6, 0.4));
+  border: 1.5px solid #facc15;
+  border-radius: 999px;
+  color: #fef08a;
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 0.35rem 1rem;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
+  letter-spacing: 0.02em;
+}
+
+.texto-prologo-narrativo, .texto-epilogo-narrativo {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+  margin-bottom: 0.75rem;
+  text-align: left;
+}
+
+.prologo-rival-mensaje {
+  background: rgba(30, 41, 59, 0.65);
+  border-left: 3.5px solid #38bdf8;
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.55rem 0.85rem;
+  margin: 0.65rem 0;
+  font-size: 0.83rem;
+  color: #bae6fd;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.oracion-capitulo-bloque {
+  background: rgba(250, 204, 21, 0.08);
+  border: 1px dashed rgba(250, 204, 21, 0.4);
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  margin: 0.65rem 0 0.4rem 0;
+  text-align: left;
+}
+
+.oracion-capitulo-bloque strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #fde047;
+  margin-bottom: 0.25rem;
+}
+
+.texto-oracion-cap {
+  font-size: 0.83rem;
+  font-style: italic;
+  color: #fef9c3;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.btn-iniciar-historia {
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  padding: 0.75rem 1.6rem !important;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.45) !important;
+}
+
+.epilogo-pergamino {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 0.85rem;
+  padding: 1rem 1.15rem;
+  margin: 0.75rem 0;
+}
+
+.epilogo-recompensa-bloque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.35));
+  border: 1.5px solid #10b981;
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.9rem;
+  margin: 0.75rem 0 0.5rem 0;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+}
+
+.icono-recompensa-epilogo {
+  font-size: 1.3rem;
+}
+
+.epilogo-recompensa-bloque strong {
+  color: #a7f3d0;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.epilogo-aviso-siguiente {
+  font-size: 0.82rem;
+  color: #bae6fd;
+  font-style: italic;
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+/* ==========================================================================
+   VITRINA DE TROFEOS & GALARDONES CELESTIALES
+   ========================================================================== */
+.btn-trofeos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.panel-trofeos {
+  max-width: 680px;
+  width: 94vw;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(30, 27, 75, 0.96), rgba(49, 15, 60, 0.94));
+  border: 2px solid #facc15;
+  box-shadow: 0 0 35px rgba(250, 204, 21, 0.32), 0 12px 45px rgba(0, 0, 0, 0.7);
+  padding: 1.4rem 1.7rem;
+  border-radius: 1.35rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.cabecera-trofeos {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.subtitulo-vitrina {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fef08a;
+  margin: 0.8rem 0 0.5rem 0;
+  text-align: left;
+  letter-spacing: 0.02em;
+}
+
+.grid-copas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+}
+
+.tarjeta-copa {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1.5px solid rgba(250, 204, 21, 0.3);
+  border-radius: 0.85rem;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.tarjeta-copa:hover {
+  transform: translateY(-2px);
+  border-color: #facc15;
+}
+
+.tarjeta-copa.bloqueada {
+  opacity: 0.55;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.icono-copa {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 0.3rem;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.5));
+}
+
+.tarjeta-copa.bloqueada .icono-copa {
+  filter: grayscale(1);
+}
+
+.tarjeta-copa strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #ffffff;
+  margin-bottom: 0.2rem;
+}
+
+.tarjeta-copa span {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.tarjeta-copa.conquistada strong {
+  color: #fef08a;
+}
+
+.tarjeta-copa.conquistada span {
+  color: #a7f3d0;
+  font-weight: 700;
+}
+
+.cabecera-insignias-trofeos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.grid-insignias-vitrina {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.55rem;
+  max-height: 190px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.tarjeta-insignia-vitrina {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tarjeta-insignia-vitrina.bloqueada {
+  opacity: 0.5;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tarjeta-insignia-vitrina .icono-ins {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.tarjeta-insignia-vitrina strong {
+  display: block;
+  color: #fef08a;
+  font-size: 0.78rem;
+  margin-bottom: 0.1rem;
+}
+
+.tarjeta-insignia-vitrina span {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.68rem;
+}
+
+.seccion-stats-historicas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.stat-caja {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.4rem;
+  text-align: center;
+}
+
+.stat-icono {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.stat-caja strong {
+  display: block;
+  font-size: 1rem;
+  color: #38bdf8;
+  font-weight: 800;
+}
+
+.stat-caja span {
+  font-size: 0.66rem;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* EFECTO VISUAL: LÍNEAS DE VELOCIDAD HIPERSÓNICA */
+.hud-lineas-velocidad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 10;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(255, 255, 255, 0.14) 86%, rgba(56, 189, 248, 0.28) 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+.hud-lineas-velocidad.activo {
+  opacity: 1;
+}
+
+/* BANNER DE MINI-TURBO ARCADE */
+.hud-miniturbo-banner {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(168, 85, 247, 0.45));
+  border: 2px solid #facc15;
+  border-radius: 999px;
+  padding: 0.35rem 1.1rem;
+  color: #fef08a;
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+  animation: pulsoCelebracion 0.4s ease-out;
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hud-miniturbo-banner.tier-3 {
+  border-color: #c084fc;
+  color: #f3e8ff;
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.6);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(217, 70, 239, 0.55));
+}
+
+/* ==========================================================================
+   SUSURROS DEL CAMINO (VOCES DE ALIENTO EN CARRERA)
+   ========================================================================== */
+@keyframes slideDownDialogo {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hud-dialogo-historia {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(49, 15, 60, 0.72));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(244, 114, 182, 0.65);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem 0.3rem 0.45rem;
+  box-shadow: 0 2px 14px rgba(244, 114, 182, 0.25), 0 3px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: slideDownDialogo 0.3s ease-out;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  max-width: 82vw;
+  margin-top: 0.25rem;
+  z-index: 26;
+}
+
+.hud-dialogo-historia.estilo-oro {
+  border-color: rgba(250, 204, 21, 0.7);
+  box-shadow: 0 2px 14px rgba(250, 204, 21, 0.28), 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.dialogo-historia-avatar {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f472b6, #db2777);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 0 8px rgba(244, 114, 182, 0.45);
+  flex-shrink: 0;
+}
+
+.dialogo-historia-contenido {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.dialogo-historia-speaker {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #f9a8d4;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+.hud-dialogo-historia.estilo-oro .dialogo-historia-speaker {
+  color: #fde047;
+}
+
+.dialogo-historia-texto {
+  font-size: 0.8rem;
+  color: #ffffff;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* BLOQUE DE AMOR Y PACTO EN PRÓLOGO */
+.prologo-amor-bloque {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.14), rgba(219, 39, 119, 0.18));
+  border: 1.5px solid rgba(244, 114, 182, 0.45);
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  margin: 0.7rem 0;
+  text-align: left;
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.2);
+}
+
+.prologo-invitacion-emperatriz {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.15), rgba(244, 114, 182, 0.16), rgba(56, 189, 248, 0.12));
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  border-radius: 0.9rem;
+  padding: 0.75rem 1rem;
+  margin: 0.65rem 0 0.8rem 0;
+  text-align: left;
+  box-shadow: 0 4px 18px rgba(250, 204, 21, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.invitacion-emperatriz-titulo {
+  display: block;
+  font-family: var(--font-arcade);
+  font-size: 0.84rem;
+  color: #fde047;
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.03em;
+}
+
+.invitacion-emperatriz-texto {
+  font-family: var(--font-sacra);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #fffbeb;
+  margin: 0;
+}
+
+.amor-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f472b6;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.texto-carta-amor {
+  font-family: var(--font-sacra);
+  font-size: 0.96rem;
+  color: #fce7f3;
+  line-height: 1.6;
+  margin: 0;
+  font-style: italic;
+}
+
+/* EPÍLOGO DE ANIVERSARIO Y BODAS */
+.epilogo-amor-aniversario {
+  background: linear-gradient(145deg, rgba(49, 15, 60, 0.8), rgba(30, 27, 75, 0.9));
+  border: 2px solid var(--rosa-pacto-vibrante);
+  border-radius: 1rem;
+  padding: 1.1rem 1.3rem;
+  margin: 0.85rem 0;
+  box-shadow: 0 0 28px rgba(236, 72, 153, 0.4);
+  text-align: center;
+}
+
+.aniversario-corona-badge {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  background: linear-gradient(90deg, #ec4899, #facc15);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 0.28rem 0.95rem;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+  box-shadow: 0 0 14px rgba(236, 72, 153, 0.55);
+}
+
+.titulo-amor-aniversario {
+  font-family: var(--font-sacra);
+  font-size: 1.35rem;
+  color: #fef08a;
+  margin: 0.3rem 0 0.5rem 0;
+  font-weight: 800;
+}
+
+.texto-carta-aniversario {
+  font-family: var(--font-sacra);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #fdf2f8;
+  font-style: italic;
+  margin: 0.5rem 0;
+  text-align: left;
+}
+
+/* CRÓNICAS DEL PEREGRINO MODAL */
+.panel-cronicas {
+  max-width: 680px;
+}
+
+.cronicas-tabs-capitulos {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.tab-cronica {
+  flex: 1 1 92px;
+  min-width: 92px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.75rem;
+  color: #cbd5e1;
+  padding: 0.52rem 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-arcade);
+}
+
+.tab-cronica:hover {
+  background: rgba(51, 65, 85, 0.9);
+  color: #ffffff;
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.tab-cronica.activo {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(217, 119, 6, 0.45));
+  border-color: #facc15;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+}
+
+.cronicas-vista-capitulo {
+  text-align: left;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1rem;
+  padding: 1.15rem 1.35rem;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.cronica-titulo-cap {
+  font-family: var(--font-arcade);
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: #fef08a;
+  margin: 0 0 0.25rem 0;
+}
+
+.cronica-subtitulo-cap {
+  font-size: 0.86rem;
+  color: #94a3b8;
+  margin: 0 0 0.85rem 0;
+}
+
+.cronica-seccion-bloque {
+  margin: 0.85rem 0;
+}
+
+.cronica-seccion-bloque h4 {
+  font-size: 0.85rem;
+  color: #38bdf8;
+  margin: 0 0 0.3rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cronica-seccion-bloque p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  margin: 0;
+}
+
+.btn-cronicas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 600px) {
+  .grid-copas {
+    grid-template-columns: 1fr;
+  }
+  .seccion-stats-historicas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   ÁNGEL COPILOTO, BOTONES DE CONFIGURACIÓN LIBRE Y FEEDBACK DE PODERES
+   ========================================================================== */
+.menu-angel-guia {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(15, 23, 42, 0.72));
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  border-radius: 0.9rem;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.75rem;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.22);
+}
+
+.angel-emblema-box {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, rgba(56, 189, 248, 0.45), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(250, 204, 21, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.angel-emblema-svg {
+  display: block;
+}
+
+.angel-copiloto-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.06rem;
+  text-align: left;
+  min-width: 0;
+}
+
+.angel-etiqueta-speaker {
+  font-family: var(--font-arcade);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fde047;
+  line-height: 1.1;
+}
+
+.angel-menu-texto {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: #e0f2fe;
+}
+
+.fila-config-libre {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.btn-compacto-fila {
+  font-size: 0.76rem;
+  padding: 0.45rem 0.5rem;
+}
+
+/* HUD: Copiloto Virtual Ángel y Objetivo en Vivo */
+.hud-angel-copiloto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(12, 74, 110, 0.78));
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  border-radius: 999px;
+  padding: 0.24rem 0.78rem 0.24rem 0.34rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  max-width: 80vw;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hud-angel-copiloto.estado-curva {
+  border-color: #facc15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.42);
+}
+
+.hud-angel-copiloto.estado-rampa {
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+}
+
+.hud-angel-copiloto.estado-peligro {
+  border-color: #f97316;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.55);
+}
+
+.hud-angel-copiloto.estado-orilla {
+  border-color: #34d399;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+}
+
+.angel-header-fila {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.angel-intensidad-barras {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.angel-intensidad-barras > span {
+  width: 11px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background-color 0.15s ease;
+}
+
+.angel-intensidad-barras.nivel-1 > span:nth-child(1) {
+  background: #34d399;
+}
+
+.angel-intensidad-barras.nivel-2 > span:nth-child(-n+2) {
+  background: #facc15;
+}
+
+.angel-intensidad-barras.nivel-3 > span:nth-child(-n+3) {
+  background: #fb923c;
+}
+
+.angel-flecha-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.55rem;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1.5px solid #fde047;
+  flex-shrink: 0;
+}
+
+.angel-flecha-simbolo {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1;
+}
+
+.hud-angel-copiloto.estado-curva .angel-flecha-box {
+  animation: pulsoFlechaCurva 0.65s infinite alternate;
+}
+
+@keyframes pulsoFlechaCurva {
+  0% { transform: scale(0.95); }
+  100% { transform: scale(1.1); }
+}
+
+.angel-copiloto-msg {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 52vw;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.hud-objetivo-vivo {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(250, 204, 21, 0.68);
+  border-radius: 999px;
+  padding: 0.22rem 0.8rem;
+  font-family: var(--font-arcade);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #fef08a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.hud-objetivo-vivo.cumplido {
+  background: rgba(6, 78, 59, 0.9);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+/* HUD: Estados de Poder en Controles y Barra Activa */
+.hud-escudo-badge {
+  font-family: var(--font-arcade);
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #dbeafe;
+  background: rgba(30, 64, 175, 0.88);
+  border: 1.5px solid #60a5fa;
+  border-radius: 999px;
+  padding: 0.16rem 0.55rem;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.55);
+}
+
+.hud-poder-estado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  border-radius: 0.55rem;
+  padding: 0.24rem 0.5rem;
+  min-width: 7.4rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.hud-poder-estado span {
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 0.03em;
+}
+
+.hud-poder-barra-bg {
+  width: 100%;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.hud-poder-barra-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #38bdf8, #facc15);
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+.hud-item-caja-cuadrada.item-tema-TURBO,
+.btn-touch-poder.item-tema-TURBO {
+  background: radial-gradient(circle at 50% 35%, #fef08a, #d97706 72%, #451a03);
+  border-color: #fde047;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.78);
+}
+
+.hud-item-caja-cuadrada.item-tema-CARRO_FUEGO,
+.hud-item-caja-cuadrada.item-tema-ZARZA_ARDIENTE,
+.btn-touch-poder.item-tema-CARRO_FUEGO,
+.btn-touch-poder.item-tema-ZARZA_ARDIENTE {
+  background: radial-gradient(circle at 50% 35%, #fb923c, #dc2626 72%, #450a0a);
+  border-color: #fdba74;
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.82);
+}
+
+.hud-item-caja-cuadrada.item-tema-ALAS_AGUILA,
+.hud-item-caja-cuadrada.item-tema-PILOTO_AUTO,
+.btn-touch-poder.item-tema-ALAS_AGUILA,
+.btn-touch-poder.item-tema-PILOTO_AUTO {
+  background: radial-gradient(circle at 50% 35%, #7dd3fc, #0284c7 72%, #0c4a6e);
+  border-color: #bae6fd;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.85);
+}
+
+.hud-item-caja-cuadrada.item-tema-HONDA_DAVID,
+.hud-item-caja-cuadrada.item-tema-ESCUDO,
+.hud-item-caja-cuadrada.item-tema-COLUMNA_NUBE,
+.btn-touch-poder.item-tema-HONDA_DAVID,
+.btn-touch-poder.item-tema-ESCUDO,
+.btn-touch-poder.item-tema-COLUMNA_NUBE {
+  background: radial-gradient(circle at 50% 35%, #60a5fa, #1d4ed8 72%, #172554);
+  border-color: #93c5fd;
+  box-shadow: 0 0 22px rgba(96, 165, 250, 0.82);
+}
+
+.hud-item-caja-cuadrada.item-tema-TRUMPET_ONDA,
+.btn-touch-poder.item-tema-TRUMPET_ONDA {
+  background: radial-gradient(circle at 50% 35%, #fde047, #a855f7 72%, #3b0764);
+  border-color: #fef08a;
+  box-shadow: 0 0 22px rgba(192, 132, 252, 0.8);
+}
+
+@keyframes pulsoPoderUso {
+  0% { transform: scale(1.22); filter: brightness(1.45); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.pulso-activacion {
+  animation: pulsoPoderUso 0.35s ease-out;
+}
+
+.hud-lineas-velocidad.boost-oro {
+  background: radial-gradient(ellipse at center, transparent 56%, rgba(254, 240, 138, 0.16) 85%, rgba(250, 204, 21, 0.36) 100%);
+}
+
+.hud-lineas-velocidad.boost-fuego {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(251, 146, 60, 0.18) 84%, rgba(239, 68, 68, 0.38) 100%);
+}
+
+.hud-lineas-velocidad.boost-celeste {
+  background: radial-gradient(ellipse at center, transparent 56%, rgba(186, 230, 253, 0.16) 85%, rgba(14, 165, 233, 0.36) 100%);
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES HUD: FEEDBACK RÁPIDO, SALIDA TURBO Y ÚLTIMA VUELTA
+   ========================================================================== */
+.hud-feedback-rapido {
+  font-family: var(--font-arcade);
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  padding: 0.26rem 0.9rem;
+  border-radius: 999px;
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.hud-feedback-rapido.estilo-turbo {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.92), rgba(249, 115, 22, 0.92));
+  border: 1.5px solid #fef08a;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.65);
+}
+
+.hud-feedback-rapido.estilo-acierto {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(14, 165, 233, 0.92));
+  border: 1.5px solid #bae6fd;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.65);
+}
+
+.hud-feedback-rapido.estilo-anillo {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(14, 165, 233, 0.9));
+  border: 1.5px solid #a7f3d0;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.6);
+}
+
+@keyframes feedbackPopRapido {
+  0% { transform: scale(0.75) translateY(-6px); opacity: 0; }
+  30% { transform: scale(1.08) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.hud-feedback-rapido.anim-pop {
+  animation: feedbackPopRapido 0.28s ease-out;
+}
+
+.cuenta-tip {
+  position: absolute;
+  top: calc(44% + 4.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  border-radius: 999px;
+  padding: 0.34rem 1rem;
+  font-family: var(--font-arcade);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fef08a;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  max-width: 90vw;
+}
+
+@keyframes cuentaPopAnim {
+  0% { transform: translate(-50%, -50%) scale(1.38); opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.cuenta-regresiva.cuenta-pop {
+  animation: cuentaPopAnim 0.26s ease-out;
+}
+
+.hud-banner-central.ultima-vuelta {
+  border-color: #facc15;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), inset 0 0 12px rgba(250, 204, 21, 0.22);
+  animation: pulsoUltimaVuelta 1.1s infinite alternate;
+}
+
+.hud-banner-central.ultima-vuelta .hud-vuelta-central,
+.hud-banner-central.ultima-vuelta .hud-vuelta-central strong {
+  color: #fef08a;
+}
+
+@keyframes pulsoUltimaVuelta {
+  0% { box-shadow: 0 0 14px rgba(250, 204, 21, 0.45); }
+  100% { box-shadow: 0 0 26px rgba(249, 115, 22, 0.82); }
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES UX: PILOTO EN MENÚ, PAUSA CON CONTROLES, RESULTADOS
+   ========================================================================== */
+.stat-pill-clickable {
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--font-arcade);
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.stat-pill-clickable:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.38);
+}
+
+.badge-tienda-nuevo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #facc15, #f97316);
+  color: #1e1b4b;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+}
+
+.hud-botones-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.btn-hud-mute {
+  font-size: 1rem;
+  border-color: rgba(186, 230, 253, 0.75);
+  color: #e0f2fe;
+}
+
+.pausa-controles-guia {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.pausa-controles-guia kbd {
+  display: inline-block;
+  padding: 0.08rem 0.36rem;
+  border-radius: 0.3rem;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin: 0 0.08rem;
+}
+
+.res-pista-info {
+  margin-top: -0.2rem;
+  margin-bottom: 0.65rem;
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+.res-hazanas-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.65rem 0 0.25rem 0;
+}
+
+.res-chip-hazana {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+  border-radius: 999px;
+  padding: 0.2rem 0.68rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.acciones-secundarias-grid.una-columna {
+  grid-template-columns: 1fr !important;
+}
+
+.estado-respaldo-seguro {
+  margin: 0.45rem 0 0 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.estado-respaldo-seguro.ok {
+  background: rgba(6, 78, 59, 0.75);
+  border: 1px solid #34d399;
+  color: #a7f3d0;
+}
+
+.estado-respaldo-seguro.err {
+  background: rgba(127, 29, 29, 0.78);
+  border: 1px solid #f87171;
+  color: #fecaca;
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES DEL MENÚ PRINCIPAL
+   ========================================================================== */
+.panel-menu-principal {
+  position: relative;
+}
+
+.btn-vista-previa-menu {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.85rem;
+  z-index: 4;
+  background: rgba(15, 23, 42, 0.72);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 0.25rem 0.68rem;
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-vista-previa-menu:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+#menu-inicio.vista-limpia-3d {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#menu-inicio.vista-limpia-3d .panel-menu-principal {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.95);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.btn-salir-vista-3d {
+  position: fixed;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 0.55rem 1.25rem;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 2px solid #fde047;
+  color: #fef08a;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
+}
+
+.caja-versiculo-menu {
+  position: relative;
+  padding-right: 2.3rem;
+}
+
+.btn-rotar-versiculo {
+  position: absolute;
+  top: 0.42rem;
+  right: 0.45rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  background: rgba(15, 23, 42, 0.58);
+  color: #fef08a;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, border-color 0.16s ease;
+}
+
+.btn-rotar-versiculo:hover {
+  transform: rotate(90deg) scale(1.08);
+  border-color: #fde047;
+}
+
+/* Stepper visual de 5 capítulos en Modo Historia */
+.historia-stepper-caps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0.42rem 0 0.48rem 0;
+}
+
+.stepper-cap-nodo {
+  font-family: var(--font-arcade);
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 0.24rem 0.2rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stepper-cap-nodo:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.stepper-cap-nodo.conquistado {
+  background: rgba(6, 78, 59, 0.78);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+.stepper-cap-nodo.actual {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(245, 158, 11, 0.48));
+  border: 1.5px solid #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+}
+
+.stepper-cap-nodo.bloqueado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tarjetas visuales de circuitos en Carrera Libre (3 + 3 + 2 destacadas simétricas) */
+.menu-pistas-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.36rem;
+  margin-bottom: 0.4rem;
+}
+
+.pista-chip-card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  padding: 0.38rem 0.22rem;
+  border-radius: 0.65rem;
+  background: rgba(15, 23, 42, 0.74);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  cursor: pointer;
+  font-family: var(--font-arcade);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.pista-chip-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(253, 224, 71, 0.75);
+}
+
+.pista-chip-card.activa {
+  background: linear-gradient(160deg, rgba(49, 18, 92, 0.94), rgba(14, 116, 144, 0.55));
+  border-color: #fde047;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+}
+
+.pista-chip-card.pista-destacada {
+  grid-column: span 3;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.44rem 0.58rem;
+  background: linear-gradient(135deg, rgba(76, 29, 149, 0.78), rgba(131, 24, 67, 0.62));
+  border-color: rgba(244, 114, 182, 0.6);
+}
+
+.pista-chip-card.pista-destacada.activa {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.95), rgba(190, 24, 93, 0.8));
+  border-color: #fde047;
+}
+
+.pista-chip-card.pista-destacada-finca {
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.82), rgba(185, 28, 28, 0.62));
+  border-color: rgba(74, 222, 128, 0.68);
+}
+
+.pista-chip-card.pista-destacada-finca.activa {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.95), rgba(220, 38, 38, 0.78));
+  border-color: #fde047;
+}
+
+.pista-chip-icono {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.pista-chip-nombre {
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pista-chip-meta {
+  font-size: 0.62rem;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.pista-chip-card.activa .pista-chip-meta {
+  color: #fde047;
+}
+
+.badge-trofeos-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+}
+
+/* Brillo animado sutil en el botón protagonista de Jugar */
+.acciones-menu > .btn-primario {
+  position: relative;
+  overflow: hidden;
+}
+
+.acciones-menu > .btn-primario::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  animation: brilloBotonJugar 3.6s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes brilloBotonJugar {
+  0%, 62% { left: -120%; }
+  100% { left: 145%; }
+}
+
+@media (max-width: 560px) {
+  .menu-pistas-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .btn-vista-previa-menu {
+    top: 0.45rem;
+    right: 0.5rem;
+    font-size: 0.68rem;
+  }
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES DE LA CELEBRACIÓN FINAL (VISTA CINE + PODIO + CONFETI)
+   ========================================================================== */
+#hud.modo-celebracion .hud-superior,
+#hud.modo-celebracion .hud-inferior-info,
+#hud.modo-celebracion .controles-tactiles,
+#hud.modo-celebracion .zonas-tactiles-pantalla,
+#hud.modo-celebracion .hud-lineas-velocidad {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.35s ease;
+}
+
+#hud.modo-celebracion .hud-celebracion {
+  left: 0;
+  transform: none;
+  animation: none;
+  width: 100vw;
+  max-width: 100vw;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0 0.75rem;
+  pointer-events: none;
+}
+
+.celebracion-barra-principal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(253, 224, 71, 0.9);
+  border-radius: 9999px;
+  padding: 0.45rem 0.65rem 0.45rem 1.15rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(250, 204, 21, 0.35);
+  pointer-events: auto;
+}
+
+.celeb-podio-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.42rem;
+  pointer-events: none;
+}
+
+.celeb-podio-chip {
+  font-family: var(--font-arcade);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 0.22rem 0.78rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.celeb-podio-chip.es-jugador {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.92), rgba(245, 158, 11, 0.92));
+  border-color: #fef08a;
+  color: #1e1b4b;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
+}
+
+.celeb-confeti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.celeb-confeti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 15px;
+  border-radius: 2px;
+  opacity: 0.88;
+  animation: caerConfetiCeleb 3.4s linear infinite;
+}
+
+.celeb-confeti i:nth-child(1) { left: 8%; background: #fde047; animation-delay: 0s; }
+.celeb-confeti i:nth-child(2) { left: 17%; background: #38bdf8; animation-delay: 0.4s; animation-duration: 3.1s; }
+.celeb-confeti i:nth-child(3) { left: 26%; background: #f472b6; animation-delay: 0.9s; animation-duration: 3.7s; }
+.celeb-confeti i:nth-child(4) { left: 36%; background: #34d399; animation-delay: 0.2s; animation-duration: 3.3s; }
+.celeb-confeti i:nth-child(5) { left: 48%; background: #c084fc; animation-delay: 1.1s; animation-duration: 3.5s; }
+.celeb-confeti i:nth-child(6) { left: 58%; background: #fb923c; animation-delay: 0.5s; animation-duration: 3.2s; }
+.celeb-confeti i:nth-child(7) { left: 68%; background: #fde047; animation-delay: 1.3s; animation-duration: 3.6s; }
+.celeb-confeti i:nth-child(8) { left: 77%; background: #38bdf8; animation-delay: 0.7s; animation-duration: 3.0s; }
+.celeb-confeti i:nth-child(9) { left: 86%; background: #f472b6; animation-delay: 0.1s; animation-duration: 3.4s; }
+.celeb-confeti i:nth-child(10) { left: 93%; background: #34d399; animation-delay: 1.0s; animation-duration: 3.2s; }
+
+@keyframes caerConfetiCeleb {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 0.95; }
+  85% { opacity: 0.9; }
+  100% { transform: translateY(100vh) rotate(520deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES DE PROGRESIÓN Y TIENDA DE CORREDORES
+   ========================================================================== */
+.tienda-progreso-bloque {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.tienda-progreso-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.42rem;
+  font-size: 0.84rem;
+  color: #fef08a;
+}
+
+.tienda-proximo-texto {
+  font-size: 0.78rem;
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+.tienda-proximo-texto.listo {
+  color: #6ee7b7;
+}
+
+.tienda-banner-desbloqueo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.88), rgba(14, 116, 144, 0.82));
+  border: 1.5px solid #34d399;
+  border-radius: 0.85rem;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 0.75rem;
+  color: #ecfdf5;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.35);
+}
+
+.btn-probar-tienda {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  color: #1a052e;
+  border-color: #fef08a;
+}
+
+.tienda-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.filtro-tienda-btn {
+  font-family: var(--font-arcade);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.filtro-tienda-btn:hover {
+  border-color: rgba(253, 224, 71, 0.65);
+  color: #fef08a;
+}
+
+.filtro-tienda-btn.activo {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.28), rgba(245, 158, 11, 0.42));
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.tarjeta-cabecera-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tarjeta-cabecera-avatar .avatar-color {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.tag-vehiculo-tienda {
+  font-family: var(--font-arcade);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+}
+
+.desc-don-tienda {
+  font-size: 0.74rem;
+  color: #e2e8f0;
+  line-height: 1.35;
+  margin: 0.28rem 0 0.42rem 0;
+}
+
+.tarjeta-personaje.desbloqueable-ahora {
+  border-color: #34d399;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.28), rgba(15, 23, 42, 0.78));
+}
+
+.btn-contratar-listo {
+  background: linear-gradient(180deg, #6ee7b7, #10b981) !important;
+  color: #052e16 !important;
+  border-color: #a7f3d0 !important;
+  font-weight: 900;
+}
+
+.estado-personaje.estado-listo {
+  color: #6ee7b7;
+  font-weight: 800;
+}
+
+.tienda-progreso-monedas {
+  margin: 0.42rem 0 0.35rem 0;
+}
+
+.tienda-progreso-monedas-txt {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  margin-bottom: 0.16rem;
+}
+
+@keyframes popDesbloqueoCorredor {
+  0% { transform: scale(0.94); box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+  50% { transform: scale(1.03); box-shadow: 0 0 32px rgba(250, 204, 21, 0.75); }
+  100% { transform: scale(1); box-shadow: 0 0 18px rgba(253, 224, 71, 0.35); }
+}
+
+.tarjeta-personaje.recien-desbloqueado {
+  animation: popDesbloqueoCorredor 0.65s ease-out;
+}
+
+.tienda-lista-vacia {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 1.25rem;
+  color: #a7f3d0;
+  font-weight: 700;
+}
+
+.btn-resultados-tienda {
+  width: 100%;
+  margin: 0.45rem 0 0.65rem 0;
+  background: linear-gradient(180deg, #6ee7b7, #10b981);
+  color: #052e16;
+  border-color: #a7f3d0;
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   MICRO-OPTIMIZACIONES DE CARRERA PURA: DUELO EN METROS, PROGRESO Y DRIFT
+   ========================================================================== */
+@keyframes popPuestoSubio {
+  0% { transform: scale(1); color: #fef08a; }
+  40% { transform: scale(1.34); color: #ffffff; text-shadow: 0 0 18px #facc15; }
+  100% { transform: scale(1); }
+}
+
+.hud-valor-grande.puesto-subio {
+  display: inline-block;
+  animation: popPuestoSubio 0.42s ease-out;
+}
+
+.hud-duelo-gap {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  margin-top: 0.08rem;
+}
+
+.hud-duelo-gap.gap-adelante { color: #cbd5e1; }
+.hud-duelo-gap.gap-cerca { color: #fde047; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+.hud-duelo-gap.gap-ventaja { color: #6ee7b7; }
+.hud-duelo-gap.gap-peligro { color: #fb923c; text-shadow: 0 0 8px rgba(249, 115, 22, 0.7); }
+
+.hud-carrera-progreso-bg {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  margin-top: 0.24rem;
+  overflow: hidden;
+}
+
+.hud-carrera-progreso-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #fde047, #f97316);
+  transition: width 0.18s linear;
+}
+
+.taco-boost-badge.drift-tier-1 {
+  border-color: #38bdf8;
+  color: #bae6fd;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+}
+
+.taco-boost-badge.drift-tier-2 {
+  border-color: #facc15;
+  color: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+}
+
+.taco-boost-badge.drift-tier-3 {
+  border-color: #c084fc;
+  color: #f3e8ff;
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.85);
+}
+
+/* ==========================================================================
+   MODAL DE LICENCIA Y CRÉDITOS DE TERCEROS
+   ========================================================================== */
+.btn-licencia-ancho {
+  grid-column: 1 / -1;
+}
+
+.panel-licencia {
+  text-align: left;
+  width: min(94vw, 560px);
+}
+
+.panel-licencia .insignia-superior,
+.panel-licencia .titulo-principal,
+.panel-licencia .subtitulo-menu {
+  text-align: center;
+}
+
+.licencia-bloque {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 0.8rem;
+  padding: 0.72rem 0.9rem;
+  margin-bottom: 0.7rem;
+}
+
+.licencia-subtitulo {
+  display: block;
+  font-family: var(--font-arcade);
+  font-size: 0.84rem;
+  color: #fef08a;
+  margin-bottom: 0.42rem;
+}
+
+.licencia-lista {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.licencia-lista code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.28rem;
+  font-size: 0.76rem;
+  color: #bae6fd;
+}
+
+/* ==========================================================================
+   COMBATE Y DISPAROS: HITMARKER CENTRAL, LOCK-ON, MINI-RULETA Y BADGE x2
+   ========================================================================== */
+.hud-hitmarker {
+  position: fixed;
+  top: 47%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%) scale(1.38);
+  pointer-events: none;
+  z-index: 32;
+  opacity: 0;
+}
+
+.hud-hitmarker.activo {
+  animation: hitmarkerPop 0.27s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hm-brazo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 17px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.95), 0 0 4px #ffffff;
+  transform-origin: -7px 50%;
+}
+
+.hm-1 { transform: translate(7px, -50%) rotate(45deg); }
+.hm-2 { transform: translate(7px, -50%) rotate(135deg); }
+.hm-3 { transform: translate(7px, -50%) rotate(225deg); }
+.hm-4 { transform: translate(7px, -50%) rotate(315deg); }
+
+.hud-hitmarker.hit-racha .hm-brazo {
+  background: #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 1), 0 0 6px #f97316;
+  width: 21px;
+  height: 4px;
+}
+
+.hud-hitmarker.hit-escudo .hm-brazo {
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.9), 0 0 5px #38bdf8;
+}
+
+@keyframes hitmarkerPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.65) rotate(-10deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95) rotate(0deg);
+  }
+  75% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.04) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.22) rotate(6deg);
+  }
+}
+
+.hud-lock-badge {
+  display: inline-block;
+  font-family: var(--font-arcade);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #e0f2fe;
+  background: rgba(2, 132, 199, 0.88);
+  border: 1.5px solid #7dd3fc;
+  border-radius: 999px;
+  padding: 0.16rem 0.56rem;
+  margin-bottom: 0.2rem;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.72);
+  white-space: nowrap;
+  animation: pulsoLockBadge 0.65s ease-in-out infinite alternate;
+}
+
+.hud-lock-badge.rango-optimo {
+  color: #fef9c3;
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.94), rgba(245, 158, 11, 0.94));
+  border-color: #fef08a;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.92);
+}
+
+@keyframes pulsoLockBadge {
+  from { transform: scale(0.97); }
+  to { transform: scale(1.05); }
+}
+
+.hud-item-caja-cuadrada {
+  position: relative;
+}
+
+.hud-item-doble {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  font-family: var(--font-arcade);
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #1e1b4b;
+  background: linear-gradient(135deg, #fef08a, #f59e0b);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  padding: 0.06rem 0.36rem;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.9);
+  pointer-events: none;
+}
+
+.hud-item-caja-cuadrada.item-doble-activo {
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.95), inset 0 0 12px rgba(254, 240, 138, 0.45);
+}
+
+.hud-item-caja-cuadrada.blanco-fijado,
+.btn-touch-item.blanco-fijado {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.92), inset 0 0 14px rgba(125, 211, 252, 0.35) !important;
+}
+
+.hud-item-caja-cuadrada.blanco-optimo {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.98), inset 0 0 16px rgba(254, 240, 138, 0.45) !important;
+}
+
+.hud-item-caja-cuadrada.girando-ruleta {
+  animation: ruletaItemFlash 0.12s linear infinite alternate;
+}
+
+@keyframes ruletaItemFlash {
+  from { transform: scale(0.96); filter: brightness(1.08); }
+  to { transform: scale(1.06); filter: brightness(1.38); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-hitmarker.activo,
+  .hud-lock-badge,
+  .hud-item-caja-cuadrada.girando-ruleta {
+    animation: none;
+  }
+  .hud-hitmarker.activo {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ==========================================================================
+   VELOCIDAD EN RECTA: RAYOS CINÉTICOS PERIFÉRICOS, OVERDRIVE Y REBUFO
+   ========================================================================== */
+.hud-lineas-velocidad {
+  overflow: hidden;
+}
+
+.hud-lineas-velocidad::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.22) 0deg 0.85deg,
+    transparent 0.85deg 7.5deg,
+    rgba(125, 211, 252, 0.18) 7.5deg 8.2deg,
+    transparent 8.2deg 15deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.72) 76%, #000000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.72) 76%, #000000 100%);
+  opacity: 0.42;
+  animation: rayosVelocidadPulso 0.44s ease-in-out infinite alternate;
+}
+
+.hud-lineas-velocidad.hiper-recta::before {
+  opacity: 0.78;
+  animation-duration: 0.24s;
+}
+
+.hud-lineas-velocidad.boost-oro::before {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(254, 240, 138, 0.34) 0deg 0.95deg,
+    transparent 0.95deg 7.5deg,
+    rgba(255, 255, 255, 0.24) 7.5deg 8.3deg,
+    transparent 8.3deg 15deg
+  );
+}
+
+.hud-lineas-velocidad.boost-fuego::before {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(251, 146, 60, 0.36) 0deg 0.95deg,
+    transparent 0.95deg 7.5deg,
+    rgba(254, 240, 138, 0.24) 7.5deg 8.3deg,
+    transparent 8.3deg 15deg
+  );
+}
+
+@keyframes rayosVelocidadPulso {
+  from { transform: scale(1.0) rotate(0deg); }
+  to { transform: scale(1.09) rotate(1.6deg); }
+}
+
+.taco-boost-badge.badge-rebufo {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  background: rgba(2, 132, 199, 0.88);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+}
+
+.taco-boost-badge.badge-overdrive {
+  border-color: #fde047;
+  color: #fef9c3;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(217, 119, 6, 0.88));
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.88);
+}
+
+.taco-kmh-num.velocidad-punta {
+  color: #e0f2fe;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 4px #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-lineas-velocidad::before {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   EXPERIENCIA DE REBASE: ALERTA RUEDA A RUEDA Y CORONA DE LIDERATO
+   ========================================================================== */
+.hud-flanco-alerta {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 26;
+  pointer-events: none;
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(56, 189, 248, 0.82);
+  padding: 0.28rem 0.62rem;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+  white-space: nowrap;
+  animation: pulsoFlanco 0.55s ease-in-out infinite alternate;
+}
+
+.hud-flanco-alerta.flanco-izq {
+  left: max(0.35rem, env(safe-area-inset-left));
+  border-radius: 0.35rem 999px 999px 0.35rem;
+}
+
+.hud-flanco-alerta.flanco-der {
+  right: max(0.35rem, env(safe-area-inset-right));
+  border-radius: 999px 0.35rem 0.35rem 999px;
+}
+
+.hud-flanco-alerta.flanco-cerca {
+  color: #fef9c3;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(245, 158, 11, 0.9));
+  border-color: #fef08a;
+  box-shadow: 0 0 22px rgba(249, 115, 22, 0.88);
+  animation-duration: 0.28s;
+}
+
+@keyframes pulsoFlanco {
+  from { opacity: 0.78; transform: translateY(-50%) scale(0.96); }
+  to { opacity: 1; transform: translateY(-50%) scale(1.04); }
+}
+
+.hud-valor-grande.es-lider {
+  color: #fef08a;
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.95), 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+#hud.modo-celebracion .hud-flanco-alerta {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-flanco-alerta {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   EXPERIENCIA INICIAL DE REGALO DE ANIVERSARIO PARA SUSI
+   ========================================================================== */
+.pantalla-regalo-susi {
+  z-index: 45;
+  background: radial-gradient(circle at 50% 40%, rgba(190, 24, 93, 0.42) 0%, rgba(28, 10, 52, 0.86) 62%, rgba(9, 3, 20, 0.94) 100%);
+  backdrop-filter: blur(8px);
+}
+
+.panel-regalo-susi {
+  width: min(92vw, 520px);
+  border: 2px solid rgba(244, 114, 182, 0.82);
+  background: linear-gradient(160deg, rgba(46, 16, 72, 0.96) 0%, rgba(22, 8, 42, 0.98) 100%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 42px rgba(236, 72, 153, 0.34), inset 0 1px 1px rgba(254, 240, 138, 0.35);
+  animation: entradaRegaloSusi 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes entradaRegaloSusi {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.regalo-sello-animado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 2.35rem;
+  margin-bottom: 0.35rem;
+  filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.72));
+  animation: latidoRegaloSusi 1.8s ease-in-out infinite alternate;
+}
+
+.regalo-anillo-flotante {
+  font-size: 1.75rem;
+}
+
+@keyframes latidoRegaloSusi {
+  from { transform: scale(0.96); }
+  to { transform: scale(1.07); }
+}
+
+.regalo-insignia {
+  color: #fbcfe8;
+  letter-spacing: 0.08em;
+}
+
+.regalo-titulo {
+  font-size: clamp(1.45rem, 4.2vw, 2rem);
+  margin: 0.2rem 0 0.55rem;
+}
+
+.regalo-mensaje-destacado {
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: #fdf2f8;
+  margin: 0 0 0.85rem;
+}
+
+.regalo-versiculo {
+  margin: 0.65rem 0 0.85rem;
+  border-left-color: #f472b6;
+  text-align: left;
+}
+
+.regalo-firma {
+  font-size: 0.92rem;
+  color: #fef08a;
+  margin-bottom: 1rem;
+}
+
+.btn-regalo-principal {
+  background: linear-gradient(135deg, #ec4899 0%, #f59e0b 100%) !important;
+  border-color: #fef08a !important;
+  box-shadow: 0 6px 24px rgba(236, 72, 153, 0.55) !important;
+}
+
+.btn-regalo-carta {
+  width: 100%;
+  font-size: 0.86rem;
+}
+
+.badge-leer-carta {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1e1b4b;
+  background: linear-gradient(135deg, #fef08a, #f9a8d4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-regalo-susi,
+  .regalo-sello-animado {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   MÓVIL / TABLET + BARRA CONTINUA DE CARGA DE MINI-TURBO EN CURVAS
+   ========================================================================== */
+.aviso-orientacion-movil {
+  display: none;
+  position: fixed;
+  top: max(0.35rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem 0.28rem 0.85rem;
+  color: #e0f2fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+
+.aviso-orientacion-movil.descartado {
+  display: none !important;
+}
+
+.btn-cerrar-orientacion {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: #ffffff;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .aviso-orientacion-movil {
+    display: inline-flex;
+  }
+}
+
+.fila-pedales-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn-touch-atras {
+  width: 2.95rem !important;
+  height: 2.95rem !important;
+  font-size: 1.05rem !important;
+  border-radius: 50% !important;
+  border-color: rgba(125, 211, 252, 0.78) !important;
+  background: rgba(15, 23, 42, 0.8) !important;
+}
+
+.btn-touch-derrape {
+  width: auto !important;
+  min-width: 5.4rem;
+  padding: 0 0.7rem;
+  font-size: 0.76rem !important;
+  letter-spacing: 0.03em;
+  border-color: #38bdf8 !important;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.88), rgba(30, 58, 138, 0.9)) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.btn-touch-derrape.drift-tier-1 {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.95) !important;
+}
+
+.btn-touch-derrape.drift-tier-2 {
+  border-color: #fde047 !important;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(234, 179, 8, 0.92)) !important;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.95) !important;
+}
+
+.btn-touch-derrape.drift-tier-3 {
+  border-color: #e9d5ff !important;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.94), rgba(217, 70, 239, 0.94)) !important;
+  box-shadow: 0 0 26px rgba(192, 132, 252, 0.98) !important;
+}
+
+.hud-drift-barra {
+  width: 92px;
+  height: 6px;
+  margin: 0.24rem auto 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+}
+
+.hud-drift-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e2e8f0, #7dd3fc);
+  transition: width 0.06s linear;
+}
+
+.hud-drift-fill.drift-tier-1 {
+  background: linear-gradient(90deg, #38bdf8, #bae6fd);
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.hud-drift-fill.drift-tier-2 {
+  background: linear-gradient(90deg, #f59e0b, #fef08a);
+  box-shadow: 0 0 10px #facc15;
+}
+
+.hud-drift-fill.drift-tier-3 {
+  background: linear-gradient(90deg, #a855f7, #f0abfc, #fef08a);
+  box-shadow: 0 0 14px #c084fc;
+}
+
+/* ==========================================================================
+   SEMÁFORO DE PARRILLA CINEMATOGRÁFICO + INDICADOR DE VUELO JET 360°
+   ========================================================================== */
+.hud-semaforo {
+  position: fixed;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 2px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  z-index: 34;
+}
+
+.hud-semaforo.salida-lista {
+  border-color: #fef08a;
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.95), 0 10px 32px rgba(0, 0, 0, 0.65);
+}
+
+.sem-luz {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: rgba(100, 116, 139, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sem-luz.luz-roja {
+  background: radial-gradient(circle at 35% 35%, #fca5a5, #ef4444 70%);
+  border-color: #fecaca;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.95);
+  transform: scale(1.08);
+}
+
+.sem-luz.luz-ambar {
+  background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 70%);
+  border-color: #fef9c3;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.95);
+  transform: scale(1.08);
+}
+
+.sem-luz.luz-turbo {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #fde047 55%, #f97316 100%);
+  border-color: #ffffff;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 1);
+  transform: scale(1.16);
+}
+
+.sem-luz.luz-verde {
+  background: radial-gradient(circle at 35% 35%, #a7f3d0, #10b981 70%);
+  border-color: #d1fae5;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 1);
+  transform: scale(1.14);
+}
+
+.cuenta-tip.tip-turbo-listo {
+  color: #fef08a;
+  border-color: #fde047;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.7);
+}
+
+.hud-vuelo-badge {
+  position: fixed;
+  top: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  pointer-events: none;
+  font-family: var(--font-arcade);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(30, 58, 138, 0.92));
+  border: 1.5px solid #7dd3fc;
+  border-radius: 999px;
+  padding: 0.3rem 0.95rem;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.78);
+  white-space: nowrap;
+}
+
+.hud-vuelo-badge.truco-listo {
+  animation: pulsoLockBadge 0.55s ease-in-out infinite alternate;
+}
+
+.hud-vuelo-badge.truco-hecho {
+  color: #fef9c3;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(147, 51, 234, 0.92));
+  border-color: #fef08a;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.88);
+}
+
+#hud.modo-celebracion .hud-vuelo-badge,
+#hud.modo-celebracion .hud-semaforo {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MEZCLADOR INDEPENDIENTE DE AUDIO Y BADGE DE NUEVO RÉCORD EN RESULTADOS
+   ========================================================================== */
+.mezclador-audio-bloque {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 0.75rem;
+  padding: 0.52rem 0.7rem;
+}
+
+.mezclador-pausa {
+  margin: 0.55rem 0 0.85rem;
+  text-align: left;
+}
+
+.mezclador-fila {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.mezclador-fila span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mezclador-fila strong {
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.mezclador-fila input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.badge-nuevo-record {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-arcade);
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #1e1b4b;
+  background: linear-gradient(135deg, #fef08a, #f59e0b);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+}
+
+.hud-feedback-rapido.estilo-sector-lento {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid rgba(251, 191, 36, 0.75);
+  color: #fde68a;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+/* ==========================================================================
+   MODO GRAN PREMIO CELESTIAL (TABLA DE PUNTOS EN RESULTADOS)
+   ========================================================================== */
+.res-gran-premio {
+  margin: 0.65rem 0 0.75rem;
+  padding: 0.7rem 0.85rem;
+  background: linear-gradient(155deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  border-radius: 0.9rem;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.18);
+  text-align: left;
+}
+
+.gp-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.78rem;
+  color: #fef08a;
+  font-family: var(--font-arcade);
+}
+
+.gp-badge-pts {
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.gp-tabla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.gp-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.32rem 0.55rem;
+  border-radius: 0.55rem;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.78rem;
+  color: #e2e8f0;
+}
+
+.gp-fila.es-jugador {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.26), rgba(245, 158, 11, 0.22));
+  border-color: rgba(253, 224, 71, 0.85);
+  color: #fef9c3;
+}
+
+.gp-pos {
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.gp-nom {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.gp-pts {
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  flex-shrink: 0;
+}
+
+.btn-gp-siguiente {
+  background: linear-gradient(135deg, #f59e0b, #eab308) !important;
+  color: #1e1b4b !important;
+  border-color: #fef08a !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.5) !important;
+}
+
+/* ==========================================================================
+   MODO FOTO CELESTIAL 360° (POSTALES 3D DESDE PAUSA)
+   ========================================================================== */
+.btn-pausa-foto {
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.42), rgba(30, 27, 75, 0.85)) !important;
+  color: #e0f2fe !important;
+}
+
+.overlay-modo-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 0.8rem 1rem;
+}
+
+.foto-flash {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.foto-flash.activo {
+  animation: pulsoFlashFoto 0.42s ease-out forwards;
+}
+
+@keyframes pulsoFlashFoto {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.foto-estado-msg {
+  position: fixed;
+  top: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.42rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid #fde047;
+  color: #fef9c3;
+  font-family: var(--font-arcade);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+  pointer-events: none;
+}
+
+.foto-barra-ui {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 1rem;
+  background: rgba(9, 3, 20, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  max-width: 96vw;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.foto-barra-ui.oculta-ui {
+  opacity: 0.08;
+  transform: translateY(10px);
+}
+
+.foto-barra-ui.oculta-ui:hover {
+  opacity: 0.95;
+  transform: translateY(0);
+}
+
+.foto-ayuda-linea {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.foto-ayuda-linea kbd {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.3rem;
+  font-size: 0.68rem;
+  color: #fef08a;
+}
+
+.foto-controles-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.42rem;
+}
+
+.btn-foto-principal {
+  padding: 0.48rem 1rem !important;
+  font-size: 0.84rem !important;
+  min-height: 2.35rem !important;
+}
+
+.btn-foto-mini {
+  padding: 0.44rem 0.72rem !important;
+  font-size: 0.78rem !important;
+  min-height: 2.35rem !important;
+}
+
+/* ==========================================================================
+   DON ESPIRITUAL EN MENÚ PRINCIPAL Y RÉCORDS EN VITRINA DE TROFEOS
+   ========================================================================== */
+.menu-piloto-don-chip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: -0.15rem 0 0.55rem;
+  padding: 0.4rem 0.72rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.78), rgba(15, 23, 42, 0.8));
+  color: #fef08a;
+  font-size: 0.74rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+
+.menu-piloto-don-chip:hover {
+  border-color: rgba(253, 224, 71, 0.8);
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.85), rgba(15, 23, 42, 0.88));
+  transform: translateY(-1px);
+}
+
+.menu-don-texto {
+  flex: 1 1 190px;
+  color: #fef9c3;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.menu-don-stats {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 999px;
+  padding: 0.14rem 0.52rem;
+}
+
+.copa-records-linea {
+  margin-top: 0.28rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.45rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   INVITACIÓN INTELIGENTE AL MODO HISTORIA EN RESULTADOS
+   ========================================================================== */
+.res-invitacion-historia {
+  margin: 0.65rem 0;
+  padding: 0.72rem 0.85rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, rgba(131, 24, 67, 0.46), rgba(49, 46, 129, 0.68));
+  border: 1.5px solid rgba(244, 114, 182, 0.65);
+  box-shadow: 0 0 20px rgba(244, 114, 182, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.res-historia-texto {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: #fdf2f8;
+}
+
+.res-historia-texto strong {
+  color: #fde047;
+}
+
+.btn-resultados-historia {
+  padding: 0.48rem 1.05rem !important;
+  font-size: 0.82rem !important;
+  background: linear-gradient(135deg, #f472b6, #a855f7) !important;
+  border-color: #fbcfe8 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 16px rgba(244, 114, 182, 0.42) !important;
+}
+
+/* ==========================================================================
+   BANNER EXCLUSIVO DEL RETO MENSUAL DEL DÍA 21
+   ========================================================================== */
+.menu-reto-21 {
+  width: 100%;
+  margin: 0 0 0.55rem;
+  padding: 0.46rem 0.78rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(157, 23, 77, 0.86), rgba(180, 83, 9, 0.82));
+  border: 1.5px solid #fde047;
+  color: #fef9c3;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.3;
+  box-shadow: 0 0 20px rgba(244, 114, 182, 0.45);
+}
+
+.menu-reto-21.completado {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.82), rgba(30, 27, 75, 0.85));
+  border-color: #34d399;
+  color: #d1fae5;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.3);
+}
+
+@media (max-width: 480px) {
+  .mezclador-audio-bloque,
+  .gp-tabla {
+    grid-template-columns: 1fr;
+  }
+  .foto-ayuda-linea {
+    font-size: 0.66rem;
+  }
+}
+
+/* ==========================================================================
+   FOOTER SUTIL DE CRÉDITO Y CONTACTO EN EL MENÚ PRINCIPAL
+   ========================================================================== */
+.menu-footer-contacto {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding-top: 0.58rem;
+  border-top: 1px solid rgba(253, 224, 71, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem 0.55rem;
+  text-align: center;
+}
+
+.menu-footer-credito {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.btn-contacto-correo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.015em;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.btn-contacto-correo:hover,
+.btn-contacto-correo:focus-visible {
+  background: rgba(30, 58, 138, 0.48);
+  border-color: #fde047;
+  color: #fef08a;
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+  outline: none;
+}
+
+.enlace-correo-licencia {
+  color: #7dd3fc;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.enlace-correo-licencia:hover,
+.enlace-correo-licencia:focus-visible {
+  color: #fef08a;
+}
+
+/* ==========================================================================
+   OLA 1 & 2: SEPARACIÓN IP, SHOWROOM 3D, TRIVIA BÍBLICA Y MAPA DEL EVANGELIO
+   ========================================================================== */
+.menu-pistas-separador {
+  grid-column: 1 / -1;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  text-align: left;
+  padding: 0.22rem 0.2rem 0.04rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.pista-chip-card.pista-ancho-medio {
+  grid-column: span 3;
+}
+
+.pista-chip-card.pista-destacada-alba {
+  background: linear-gradient(135deg, rgba(76, 29, 149, 0.78), rgba(131, 24, 67, 0.62));
+  border-color: rgba(244, 114, 182, 0.6);
+}
+
+.pista-chip-card.pista-destacada-alba.activa {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.95), rgba(190, 24, 93, 0.8));
+  border-color: #fde047;
+}
+
+.tienda-mini-acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.btn-ver-3d-tienda {
+  background: rgba(14, 116, 144, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  border-radius: 0.55rem;
+  padding: 0.32rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-ver-3d-tienda:hover {
+  background: rgba(14, 116, 144, 0.62);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.overlay-showroom-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(0.85rem, env(safe-area-inset-top)) max(0.85rem, env(safe-area-inset-right)) max(1.1rem, env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.showroom-tarjeta {
+  pointer-events: auto;
+  width: min(520px, 100%);
+  background: rgba(15, 10, 36, 0.9);
+  border: 1.5px solid rgba(250, 204, 21, 0.58);
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.showroom-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
+.showroom-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+}
+
+.showroom-monedas {
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #fef08a;
+}
+
+.showroom-nombre {
+  display: block;
+  font-family: var(--font-arcade);
+  font-size: 1.25rem;
+  color: #fef08a;
+}
+
+.showroom-titulo {
+  display: block;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.showroom-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.showroom-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  text-align: left;
+}
+
+.showroom-stat-item .barra {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.showroom-stat-item .barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #fde047);
+  transition: width 0.25s ease;
+}
+
+.showroom-habilidad {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  color: #e0f2fe;
+  line-height: 1.3;
+}
+
+.btn-showroom-accion {
+  width: 100% !important;
+  padding: 0.52rem 0.9rem !important;
+  font-size: 0.84rem !important;
+}
+
+.btn-showroom-activo {
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.88), rgba(4, 120, 87, 0.88)) !important;
+  border-color: #34d399 !important;
+  color: #ecfdf5 !important;
+  opacity: 0.95 !important;
+}
+
+.btn-showroom-desbloquear {
+  background: linear-gradient(135deg, #f59e0b, #eab308) !important;
+  border-color: #fef08a !important;
+  color: #1e1b4b !important;
+}
+
+.btn-showroom-bloqueado {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #cbd5e1 !important;
+  opacity: 0.88 !important;
+}
+
+.showroom-tip {
+  margin: -0.25rem 0 0;
+  font-size: 0.66rem;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.showroom-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-showroom-nav {
+  padding: 0.45rem 0.85rem !important;
+  font-size: 0.9rem !important;
+  min-width: 2.6rem;
+}
+
+.btn-showroom-volver {
+  padding: 0.48rem 1rem !important;
+  font-size: 0.82rem !important;
+  flex: 1;
+}
+
+.res-trivia-biblica {
+  width: 100%;
+  margin: 0.55rem 0;
+  padding: 0.68rem 0.82rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(49, 20, 88, 0.78));
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+  text-align: left;
+}
+
+.trivia-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.38rem;
+}
+
+.trivia-etiqueta {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #7dd3fc;
+}
+
+.trivia-meta-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.trivia-progreso-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  color: #bae6fd;
+}
+
+.trivia-premio {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+}
+
+.btn-trivia-omitir {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #94a3b8;
+  border-radius: 999px;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.68rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-trivia-omitir:hover {
+  color: #f8fafc;
+  border-color: rgba(248, 250, 252, 0.45);
+}
+
+.trivia-pregunta {
+  margin: 0 0 0.48rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fffbeb;
+  line-height: 1.32;
+}
+
+.trivia-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.btn-trivia-opcion {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  padding: 0.44rem 0.64rem;
+  border-radius: 0.58rem;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f1f5f9;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.trivia-letra-badge {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #bae6fd;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-trivia-opcion.correcta .trivia-letra-badge {
+  background: rgba(16, 185, 129, 0.35);
+  border-color: #6ee7b7;
+  color: #ecfdf5;
+}
+
+.btn-trivia-opcion.incorrecta .trivia-letra-badge {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: #fca5a5;
+  color: #fee2e2;
+}
+
+.btn-trivia-opcion:hover:not(:disabled) {
+  border-color: #fde047;
+  background: rgba(49, 46, 129, 0.78);
+}
+
+.btn-trivia-opcion.correcta {
+  background: rgba(6, 95, 70, 0.86);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.btn-trivia-opcion.incorrecta {
+  background: rgba(127, 29, 29, 0.72);
+  border-color: #f87171;
+  color: #fee2e2;
+}
+
+.trivia-feedback {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  padding: 0.38rem 0.55rem;
+  border-radius: 0.5rem;
+}
+
+.trivia-feedback.ok {
+  background: rgba(6, 78, 59, 0.55);
+  color: #a7f3d0;
+}
+
+.trivia-feedback.info {
+  background: rgba(30, 58, 138, 0.52);
+  color: #e0f2fe;
+}
+
+.btn-compartir-record {
+  width: 100% !important;
+  padding: 0.52rem 0.9rem !important;
+  font-size: 0.84rem !important;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.82), rgba(30, 58, 138, 0.86)) !important;
+  border-color: rgba(125, 211, 252, 0.6) !important;
+  color: #f0f9ff !important;
+}
+
+.pausa-tema-actual {
+  width: 100%;
+  margin: 0.1rem 0 0.35rem;
+  padding: 0.36rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  color: #bae6fd;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mapa-evangelio-bloque {
+  margin: 0.85rem 0;
+  padding: 0.78rem;
+  border-radius: 0.85rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+.mapa-evangelio-titulo {
+  display: block;
+  font-size: 0.84rem;
+  color: #fef08a;
+  margin-bottom: 0.5rem;
+}
+
+.mapa-evangelio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.evangelio-paso {
+  padding: 0.48rem 0.58rem;
+  border-radius: 0.62rem;
+  background: rgba(30, 20, 62, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.evangelio-num {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-bottom: 0.18rem;
+}
+
+.evangelio-paso p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.34;
+  color: #e2e8f0;
+}
+
+.evangelio-paso cite {
+  display: inline;
+  color: #fde047;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.evangelio-paso.paso-creacion { border-left: 3px solid #34d399; }
+.evangelio-paso.paso-caida { border-left: 3px solid #fb7185; }
+.evangelio-paso.paso-redencion { border-left: 3px solid #facc15; background: rgba(59, 28, 92, 0.8); }
+.evangelio-paso.paso-nueva { border-left: 3px solid #38bdf8; }
+
+.mapa-evangelio-cierre {
+  margin: 0.55rem 0 0;
+  padding: 0.42rem 0.58rem;
+  border-radius: 0.55rem;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #fef9c3;
+}
+
+.glosario-biblico-bloque {
+  margin: 0.85rem 0;
+  padding: 0.78rem;
+  border-radius: 0.85rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+}
+
+.glosario-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  margin-bottom: 0.5rem;
+}
+
+.glosario-titulo {
+  font-size: 0.84rem;
+  color: #7dd3fc;
+}
+
+.glosario-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.glosario-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-bottom: 0.55rem;
+}
+
+.glosario-chip {
+  padding: 0.28rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(30, 41, 59, 0.82);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.glosario-chip:hover {
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.glosario-chip.activo {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(49, 46, 129, 0.88));
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.glosario-detalle {
+  padding: 0.58rem 0.7rem;
+  border-radius: 0.65rem;
+  background: rgba(30, 20, 62, 0.78);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+}
+
+.glosario-det-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #fef08a;
+  margin-bottom: 0.25rem;
+}
+
+.glosario-det-icono {
+  font-size: 1rem;
+}
+
+.glosario-det-def {
+  margin: 0 0 0.28rem;
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: #f1f5f9;
+}
+
+.glosario-det-cita {
+  display: block;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.ip-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  margin-bottom: 0.2rem;
+}
+
+.ip-badge-biblico {
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+}
+
+.ip-badge-bonus {
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  color: #f5d0fe;
+}
+
+.historia-stepper-caps {
+  flex-wrap: wrap !important;
+  gap: 0.28rem !important;
+}
+
+.stepper-sep-t2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.34rem;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  color: #f5d0fe;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.stepper-cap-nodo.nodo-t2:not(.bloqueado) {
+  border-color: rgba(244, 114, 182, 0.55);
+}
+
+.tab-cronica-t2 {
+  border-color: rgba(192, 132, 252, 0.45) !important;
+}
+
+/* =============================================================
+   LAYOUT SIMÉTRICO 2x2 DEL MENÚ Y AJUSTES (Movido desde index.html)
+   ============================================================= */
+.acciones-menu {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.65rem !important;
+  width: 100% !important;
+}
+
+.acciones-menu > .btn-primario {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.acciones-secundarias-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.6rem !important;
+  width: 100% !important;
+}
+
+.acciones-secundarias-grid > .btn-celestial {
+  width: 100% !important;
+  min-height: 2.95rem !important;
+  margin: 0 !important;
+  padding: 0.6rem 0.8rem !important;
+  font-size: 0.88rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  border-radius: 0.8rem !important;
+  background: linear-gradient(180deg, rgba(30, 22, 62, 0.88) 0%, rgba(17, 12, 38, 0.94) 100%) !important;
+  border: 1.5px solid rgba(253, 224, 71, 0.38) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  white-space: nowrap !important;
+}
+
+.acciones-secundarias-grid > .btn-celestial:hover {
+  background: linear-gradient(180deg, rgba(48, 34, 96, 0.94) 0%, rgba(28, 19, 62, 0.98) 100%) !important;
+  border-color: #fde047 !important;
+  color: #fef08a !important;
+}
+
+.ajustes-desplegable {
+  width: 100% !important;
+  margin-top: 0.25rem !important;
+  padding-top: 0.65rem !important;
+  border-top: 1px solid rgba(253, 224, 71, 0.18) !important;
+}
+
+.btn-ajustes-toggle {
+  list-style: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  width: 100% !important;
+  font-family: var(--font-arcade);
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  color: #cbd5e1 !important;
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 0.75rem !important;
+  padding: 0.5rem 1rem !important;
+  cursor: pointer !important;
+}
+
+.btn-ajustes-toggle::-webkit-details-marker {
+  display: none !important;
+}
+
+.btn-ajustes-toggle::marker {
+  content: "" !important;
+}
+
+.ajustes-menu {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.45rem !important;
+  padding-top: 0.65rem !important;
+}
+
+.ajustes-menu > * {
+  width: 100% !important;
+  margin: 0 !important;
+  justify-content: center !important;
+}
+
+/* Taller Cosmético dentro de la Galería */
+.filtro-tienda-cosmeticos {
+  border-color: rgba(244, 114, 182, 0.5) !important;
+}
+
+.cosmetico-seccion-titulo {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fde047;
+  padding: 0.45rem 0.65rem 0.25rem;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+  margin-top: 0.35rem;
+  text-align: left;
+}
+
+.avatar-cosmetico {
+  background: radial-gradient(circle at 30% 30%, #fef08a, #4338ca) !important;
+}
+
+.cosmetico-muestras {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.cosmetico-swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
+}
+
+.btn-probar-claxon {
+  width: 100%;
+  margin: 0.25rem 0 0.35rem;
+  padding: 0.36rem 0.6rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(125, 211, 252, 0.48);
+  background: rgba(14, 116, 144, 0.32);
+  color: #e0f2fe;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-probar-claxon:hover {
+  border-color: #fde047;
+  color: #fef08a;
+  background: rgba(14, 116, 144, 0.58);
+}
+
+/* =============================================================
+   IDENTIDAD DEL JUGADOR (NOMBRE EN MENÚ) Y TEMPORADA 3 CONTEMPLATIVA
+   ============================================================= */
+.menu-nombre-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0.15rem 0 0.55rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.85rem;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.menu-nombre-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
+.input-nombre-jugador {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.34rem 0.6rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  background: rgba(9, 4, 24, 0.84);
+  color: #fffbeb;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.input-nombre-jugador::placeholder {
+  color: rgba(203, 213, 225, 0.58);
+  font-weight: 500;
+}
+
+.input-nombre-jugador:focus {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28);
+}
+
+.btn-guardar-nombre {
+  flex: 0 0 auto;
+  padding: 0.36rem 0.72rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.24), rgba(217, 119, 6, 0.32));
+  color: #fef08a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.btn-guardar-nombre:hover,
+.btn-guardar-nombre:focus-visible {
+  border-color: #fef08a;
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.42), rgba(217, 119, 6, 0.48));
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.btn-guardar-nombre.guardado {
+  border-color: #34d399;
+  color: #d1fae5;
+  background: rgba(6, 95, 70, 0.65);
+}
+
+.stepper-sep-t3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.34rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.26);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #a7f3d0;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.stepper-cap-nodo.nodo-t3:not(.bloqueado) {
+  border-color: rgba(52, 211, 153, 0.62);
+}
+
+.tab-cronica-t3 {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+}
+
+.prologo-badge-tranquilo {
+  display: inline-block;
+  margin-top: 0.42rem;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.68);
+  border: 1px solid rgba(52, 211, 153, 0.65);
+  color: #a7f3d0;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.hud-objetivo-vivo.modo-tranquilo {
+  background: rgba(6, 78, 59, 0.78);
+  border-color: rgba(52, 211, 153, 0.7);
+  color: #d1fae5;
+}
+
+@media (max-width: 520px) {
+  .mapa-evangelio-grid {
+    grid-template-columns: 1fr;
+  }
+  .menu-nombre-bar {
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
+   HU-5 y HU-3 (Feedback de Susi):
+   1. Botón interactivo de Arranque Turbo durante el conteo 3-2-1
+   2. Botón lateral circular grande con ícono vivo del poder (cero muros de texto)
+   ========================================================================== */
+.btn-salida-turbo {
+  position: fixed;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  z-index: 28;
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.85rem;
+  border-radius: 999px;
+  border: 3px solid #fde047;
+  background: linear-gradient(135deg, #ea580c 0%, #dc2626 55%, #b91c1c 100%);
+  color: #ffffff;
+  font-family: var(--font-arcade, system-ui, sans-serif);
+  font-size: 1.18rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.55), 0 10px 26px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.btn-salida-turbo.oculto,
+.btn-poder-lateral.oculto {
+  display: none !important;
+}
+
+.btn-salida-turbo .salida-turbo-icono {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.btn-salida-turbo.ventana-optima {
+  border-color: #86efac;
+  background: linear-gradient(135deg, #facc15 0%, #16a34a 100%);
+  color: #052e16;
+  transform: translateX(-50%) scale(1.08);
+  box-shadow: 0 0 38px rgba(74, 222, 128, 0.85), 0 0 16px rgba(250, 204, 21, 0.9);
+}
+
+.btn-salida-turbo.cargado,
+.btn-salida-turbo.activo {
+  border-color: #ffffff;
+  background: linear-gradient(135deg, #38bdf8 0%, #10b981 55%, #facc15 100%);
+  color: #0f172a;
+  transform: translateX(-50%) scale(1.1);
+  box-shadow: 0 0 44px rgba(56, 189, 248, 0.95), 0 0 22px rgba(250, 204, 21, 0.95);
+}
+
+/* Botón lateral circular cómodo al alcance del pulgar para activar el poder al instante */
+.btn-poder-lateral {
+  position: fixed;
+  right: max(1.1rem, env(safe-area-inset-right));
+  top: calc(43% - 2.65rem);
+  z-index: 27;
+  pointer-events: auto;
+  touch-action: none;
+  width: 5.3rem;
+  height: 5.3rem;
+  border-radius: 50%;
+  border: 3.5px solid #fde047;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.32), rgba(88, 28, 135, 0.92) 68%);
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.65), 0 8px 22px rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.btn-poder-lateral:active,
+.btn-poder-lateral.activo {
+  transform: scale(0.91);
+}
+
+.btn-poder-lateral-icono {
+  font-size: 2.55rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.btn-poder-lateral.item-tema-ESCUDO {
+  border-color: #7dd3fc;
+  background: radial-gradient(circle at 32% 28%, rgba(186, 230, 253, 0.48), rgba(3, 105, 161, 0.94) 70%);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.85);
+}
+
+.btn-poder-lateral.item-tema-HONDA_DAVID,
+.btn-poder-lateral.item-tema-CARRO_FUEGO {
+  border-color: #fde047;
+  background: radial-gradient(circle at 32% 28%, rgba(254, 240, 138, 0.5), rgba(220, 38, 38, 0.94) 70%);
+  box-shadow: 0 0 30px rgba(249, 115, 22, 0.85);
+}
+
+.btn-poder-lateral.item-tema-TURBO,
+.btn-poder-lateral.item-tema-ALAS_AGUILA,
+.btn-poder-lateral.item-tema-PILOTO_AUTO {
+  border-color: #fef08a;
+  background: radial-gradient(circle at 32% 28%, rgba(254, 249, 195, 0.52), rgba(217, 119, 6, 0.94) 70%);
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.85);
+}
+
+.btn-poder-lateral.item-tema-ZARZA_ARDIENTE,
+.btn-poder-lateral.item-tema-COLUMNA_NUBE {
+  border-color: #86efac;
+  background: radial-gradient(circle at 32% 28%, rgba(187, 247, 208, 0.45), rgba(21, 128, 61, 0.94) 70%);
+  box-shadow: 0 0 28px rgba(74, 222, 128, 0.8);
+}
+
+.btn-poder-lateral.blanco-fijado {
+  border-color: #4ade80;
+  box-shadow: 0 0 38px rgba(74, 222, 128, 0.98), 0 0 16px rgba(250, 204, 21, 0.95);
+}
+
+@keyframes pulsoAlertaDefensa {
+  0% { transform: scale(1); box-shadow: 0 0 24px rgba(56, 189, 248, 0.85), 0 0 12px rgba(250, 204, 21, 0.85); }
+  100% { transform: scale(1.11); box-shadow: 0 0 44px rgba(250, 204, 21, 1), 0 0 24px rgba(239, 68, 68, 0.95); }
+}
+
+.btn-poder-lateral.alerta-defensa {
+  border-color: #fef08a;
+  animation: pulsoAlertaDefensa 0.28s ease-in-out infinite alternate;
+}
+
+body.poder-lateral-izq .btn-poder-lateral {
+  right: auto;
+  left: max(1.1rem, env(safe-area-inset-left));
+}
+
+.btn-poder-lateral-doble {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.25rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: #facc15;
+  color: #1c1917;
+  font-size: 0.78rem;
+  font-weight: 900;
+  border: 2px solid #ffffff;
+}
+
+.btn-poder-lateral-mira {
+  position: absolute;
+  bottom: -0.35rem;
+  right: -0.2rem;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+
+body.modo-celular-confort .btn-poder-lateral {
+  width: 5.85rem;
+  height: 5.85rem;
+  top: calc(43% - 2.925rem);
+}
+
+body.modo-celular-confort .btn-poder-lateral-icono {
+  font-size: 2.8rem;
+}
+
+#hud.modo-celebracion .btn-poder-lateral,
+#hud.modo-celebracion .btn-salida-turbo {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MOBILE-FIRST HORIZONTAL (iPhone, Samsung, Xiaomi, Honor, Huawei: 320–520px alto)
+   Compacta el HUD en pantallas apaisadas para dejar la pista 3D despejada al centro
+   y evita recortes de modales en iOS Safari / Chrome Android / Samsung Internet.
+   ========================================================================== */
+@media (max-height: 520px) {
+  .pantalla {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: max(0.45rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.55rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .panel-celestial {
+    max-height: calc(100dvh - 1rem);
+    padding: 0.9rem 1.15rem;
+    margin: auto 0;
+  }
+
+  #hud {
+    padding: max(0.32rem, env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) max(0.32rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
+  }
+  .hud-medallon-piloto {
+    padding: 0.16rem 0.65rem 0.16rem 0.2rem;
+    gap: 0.35rem;
+  }
+  .avatar-medallon {
+    width: 2.35rem;
+    height: 2.35rem;
+    font-size: 1.25rem;
+    border-width: 2px;
+  }
+  .medallon-info {
+    min-width: 4.2rem;
+    gap: 0.1rem;
+  }
+  .hud-valor-grande {
+    font-size: 1.28rem;
+  }
+  .velocimetro-mini {
+    font-size: 0.62rem;
+  }
+
+  .hud-banner-central {
+    padding: 0.16rem 0.9rem 0.2rem;
+    min-width: 7.4rem;
+  }
+  .hud-tiempo-central {
+    font-size: 1.04rem;
+  }
+  .hud-vuelta-central {
+    font-size: 0.7rem;
+  }
+  .hud-vuelta-central strong {
+    font-size: 0.84rem;
+  }
+
+  .contenedor-minimapa {
+    width: 76px;
+    height: 76px;
+    border-width: 2.5px;
+  }
+  .btn-hud-interactivo {
+    width: 2.15rem;
+    height: 2.15rem;
+    font-size: 0.95rem;
+  }
+
+  .hud-tabla-posiciones {
+    display: none;
+  }
+  .hud-monedas-pill {
+    padding: 0.14rem 0.65rem;
+    font-size: 0.92rem;
+  }
+  .hud-item-caja-cuadrada {
+    width: 3.15rem;
+    height: 3.15rem;
+    border-width: 2px;
+  }
+  .icono-item {
+    font-size: 1.65rem;
+  }
+  .hud-tacometro-sutil {
+    min-width: 84px;
+    padding: 0.14rem 0.42rem 0.18rem;
+  }
+  .taco-contenedor-arco {
+    width: 82px;
+    height: 46px;
+  }
+  .taco-kmh-num {
+    font-size: 0.95rem;
+  }
+  .taco-kmh-unidad {
+    font-size: 0.5rem;
+  }
+
+  .controles-tactiles {
+    margin-top: 0.2rem;
+  }
+  .grupo-volante {
+    gap: 0.45rem;
+  }
+  .grupo-pedales {
+    gap: 0.32rem;
+  }
+  .fila-pedales {
+    gap: 0.45rem;
+  }
+  .btn-touch {
+    width: 3.45rem;
+    height: 3.45rem;
+    font-size: 1.18rem;
+  }
+  body.modo-celular-confort .btn-touch {
+    width: 3.95rem;
+    height: 3.95rem;
+    font-size: 1.32rem;
+  }
+  .btn-touch-poder {
+    width: 6.4rem;
+    height: 2.45rem;
+    font-size: 0.95rem;
+  }
+  body.modo-celular-confort .btn-touch-poder {
+    width: 7.2rem;
+    height: 2.75rem;
+  }
+  .btn-touch-atras {
+    width: 2.45rem !important;
+    height: 2.45rem !important;
+    font-size: 0.92rem !important;
+  }
+  .btn-touch-derrape {
+    min-width: 4.5rem;
+    font-size: 0.68rem !important;
+  }
+
+  .hud-semaforo {
+    top: 15%;
+    padding: 0.36rem 0.78rem;
+    gap: 0.5rem;
+  }
+  .sem-luz {
+    width: 1.18rem;
+    height: 1.18rem;
+  }
+  .cuenta-regresiva {
+    top: 41%;
+    font-size: clamp(3rem, 11vw, 4.8rem);
+  }
+  .cuenta-tip {
+    top: calc(41% + 3.1rem);
+    font-size: 0.7rem;
+    padding: 0.22rem 0.75rem;
+  }
+  .btn-salida-turbo {
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    padding: 0.62rem 1.35rem;
+    font-size: 0.98rem;
+  }
+  .btn-poder-lateral,
+  body.modo-celular-confort .btn-poder-lateral {
+    width: 4.55rem;
+    height: 4.55rem;
+    top: calc(42% - 2.275rem);
+    right: max(0.85rem, env(safe-area-inset-right));
+  }
+  body.poder-lateral-izq .btn-poder-lateral,
+  body.poder-lateral-izq.modo-celular-confort .btn-poder-lateral {
+    right: auto;
+    left: max(0.85rem, env(safe-area-inset-left));
+  }
+  .btn-poder-lateral-icono,
+  body.modo-celular-confort .btn-poder-lateral-icono {
+    font-size: 2.2rem;
+  }
+}
+
+/* ==========================================================================
+   SIMPLIFICACIÓN UX DE MENÚS (v79)
+   - Menú principal directo (botón Jugar visible al abrir, sin scroll lateral)
+   - Pestañas en modales largos (Devocional, Trofeos), Pausa y Resultados directos
+   - Tarjetas de Tienda limpias y compactas
+   ========================================================================== */
+.panel-menu-principal > *,
+.panel-celestial > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.menu-top-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.panel-menu-principal .btn-vista-previa-menu {
+  position: static;
+  margin-left: auto;
+}
+
+.panel-menu-principal .dedicatoria-amor-badge {
+  padding: 0.24rem 0.72rem;
+  font-size: 0.76rem;
+}
+
+.panel-menu-principal .logo-svg-wrapper {
+  max-width: 290px;
+  margin: 0 auto 0.2rem;
+}
+
+.panel-menu-principal .logo-svg-grafico {
+  max-height: 82px;
+}
+
+.panel-menu-principal .resumen-perfil {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+  margin-bottom: 0.42rem;
+}
+
+.panel-menu-principal .stat-pill {
+  padding: 0.32rem 0.45rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-menu-principal .menu-piloto-don-chip {
+  margin-bottom: 0.48rem;
+  padding: 0.34rem 0.65rem;
+  font-size: 0.73rem;
+}
+
+.panel-menu-principal .modo-juego-tabs {
+  margin-bottom: 0.45rem;
+}
+
+.panel-menu-principal .tarjeta-progreso-historia,
+.panel-menu-principal .selector-pista-bloque {
+  margin-bottom: 0.55rem;
+  padding: 0.5rem 0.68rem;
+}
+
+.panel-menu-principal .acciones-menu {
+  gap: 0.48rem !important;
+  margin-bottom: 0.55rem;
+}
+
+.menu-angel-compacto {
+  padding: 0.32rem 0.65rem;
+  margin: 0.45rem 0 0.42rem;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.menu-angel-compacto .angel-etiqueta-speaker {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+}
+
+.menu-angel-compacto .angel-menu-texto {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+
+.panel-menu-principal .caja-versiculo-menu {
+  margin-bottom: 0.5rem;
+  padding: 0.48rem 2.1rem 0.48rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.ajustes-desplegable .menu-nombre-bar {
+  margin: 0.55rem 0 0.25rem;
+}
+
+/* Pestañas limpias dentro de modales largos (Devocional y Trofeos) */
+.modal-tabs-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.modal-tab-btn {
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.7);
+  color: #cbd5e1;
+  font-family: var(--font-arcade);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.modal-tab-btn.activo {
+  border-color: #facc15;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.26), rgba(30, 58, 138, 0.75));
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.24);
+}
+
+.modal-tab-panel.oculto {
+  display: none !important;
+}
+
+/* Pantalla de Resultados en cuadrícula 2x2 con botones arriba */
+.lista-resultados-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.45rem !important;
+  padding: 0.65rem 0.75rem !important;
+  margin: 0.45rem 0 0.7rem !important;
+}
+
+.lista-resultados-grid .fila-resultado {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.12rem;
+  border-bottom: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  border-radius: 0.65rem;
+  padding: 0.42rem 0.45rem;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+
+.lista-resultados-grid .fila-resultado strong {
+  font-size: 0.94rem;
+}
+
+.caja-versiculo-resultados {
+  margin: 0.65rem 0 0;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+/* Pausa compacta */
+.pausa-extras .mezclador-pausa {
+  margin: 0.55rem 0;
+}
+
+.pausa-extras .pausa-controles-guia {
+  margin-bottom: 0;
+}
+
+/* Tarjetas compactas y escaneables en Galería de Corredores */
+.tarjeta-personaje {
+  padding: 0.78rem;
+  gap: 0.55rem;
+}
+
+.tienda-tit-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.tarjeta-cabecera-avatar {
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.stats-mini-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0.25rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.55rem;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #bae6fd;
+}
+
+.tienda-acciones-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  margin-top: auto;
+}
+
+.tienda-acciones-fila .btn-ver-lore,
+.tienda-acciones-fila .btn-ver-3d-tienda {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.65rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tienda-acciones-fila .btn-tienda-accion {
+  flex: 1;
+  min-width: 0;
+  padding: 0.48rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 520px) {
+  .panel-celestial {
+    padding: 0.88rem 0.92rem;
+  }
+  .panel-menu-principal .logo-svg-grafico {
+    max-height: 64px;
+  }
+  .panel-menu-principal .acciones-secundarias-grid > .btn-grid-item {
+    font-size: 0.8rem !important;
+    padding: 0.5rem 0.4rem !important;
+  }
+}

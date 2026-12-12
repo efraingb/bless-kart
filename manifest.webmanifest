@@ -1,0 +1,33 @@
+{
+  "name": "Bless Kart — La Nueva Jerusalén",
+  "short_name": "Bless Kart",
+  "description": "Carreras arcade 3D de temática celestial y cristiana con 9 circuitos, 20 héroes, Modo Historia y audio procedural 100% offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090314",
+  "theme_color": "#090314",
+  "lang": "es",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

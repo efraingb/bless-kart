@@ -1,0 +1,30 @@
+# Notas internas de agentes de desarrollo (no publicar en el repositorio público)
+AGENTS.md
+
+# Respaldos locales de partidas exportadas por el jugador
+bless-kart-backup*.json
+*backup*.json
+
+# Archivos del sistema operativo
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs y archivos temporales
+*.log
+*.tmp
+*.bak
+node_modules/
+dist/
+build/

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Bless Kart — La Nueva Jerusalén: juego de carreras arcade 3D de temática celestial y cristiana, 100% offline con Three.js y audio procedural Web Audio API.">
+  <meta name="author" content="Efraín G.B.">
+  <meta name="theme-color" content="#090314">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bless Kart">
+  <meta property="og:site_name" content="Bless Kart">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Bless Kart — La Nueva Jerusalén">
+  <meta property="og:description" content="Carreras arcade 3D para toda la familia: 9 circuitos temáticos, 20 corredores inspirados en la Biblia, Modo Historia y PWA 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portada oficial de Bless Kart — La Nueva Jerusalén: carreras arcade 3D con 9 circuitos y 20 héroes bíblicos">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bless Kart — La Nueva Jerusalén">
+  <meta name="twitter:description" content="Carreras arcade 3D con 9 circuitos, 20 corredores inspirados en la Biblia, Modo Historia y PWA offline para PC, Android e iOS.">
+  <meta name="twitter:image" content="assets/og-cover.png">
+  <meta name="twitter:image:alt" content="Portada oficial de Bless Kart — La Nueva Jerusalén">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; media-src 'self' file: data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Bless Kart — La Nueva Jerusalén</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-192.png?v=1">
+  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <link rel="stylesheet" href="style.css?v=81">
+  <link rel="stylesheet" href="css/copa-navidad.css?v=81">
+</head>
+<body>
+  <!-- Lienzo 3D de Three.js -->
+  <div id="canvas-container" aria-hidden="true"></div>
+
+  <!-- Aviso sutil y descartable en celular vertical (no bloquea la pantalla) -->
+  <div id="aviso-orientacion-movil" class="aviso-orientacion-movil" role="status" aria-live="polite">
+    <span>📱 Gira tu teléfono en horizontal para mejor vista</span>
+    <button id="btn-cerrar-orientacion" type="button" class="btn-cerrar-orientacion" aria-label="Ocultar aviso de orientación">✕</button>
+  </div>
+
+  <!-- PANTALLA INICIAL DE REGALO PARA SUSI (Primera visita: sobre de aniversario sobre el cielo 3D) -->
+  <section id="pantalla-bienvenida-regalo" class="pantalla pantalla-regalo-susi oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-bienvenida-regalo">
+    <div class="panel-celestial panel-regalo-susi">
+      <div class="regalo-sello-animado" aria-hidden="true">
+        <span class="regalo-corazon-principal">🎁</span>
+        <span class="regalo-anillo-flotante">💍</span>
+      </div>
+      <p class="insignia-superior regalo-insignia">✨ UN REGALO DE AMOR · 1.ER ANIVERSARIO · 21·11·2026 ✨</p>
+      <h2 id="titulo-bienvenida-regalo" class="titulo-principal titulo-dedicatoria regalo-titulo">Para mi amada esposa Susi</h2>
+      <p class="regalo-mensaje-destacado">
+        Construí este mundo entero pensando en ti, en tu sonrisa y dando vida en 3D hasta a las pistas que pintaste con tus propias manos. Gracias a Dios por este hermoso primer año caminando juntos.
+      </p>
+      <blockquote class="caja-versiculo regalo-versiculo">
+        <p>«El que halla esposa halla algo bueno y alcanza el favor del Señor.»</p>
+        <cite>— Proverbios 18:22 (NBLA)</cite>
+      </blockquote>
+      <p class="regalo-firma">Con todo mi amor eterno, <strong>tu esposo Efraín G.B.</strong> 💖</p>
+      <div class="acciones-menu regalo-acciones">
+        <button id="btn-abrir-regalo-entrar" type="button" class="btn-celestial btn-primario btn-regalo-principal">
+          💝 Abrir mi Regalo y Entrar al Juego
+        </button>
+        <button id="btn-regalo-leer-carta" type="button" class="btn-celestial btn-secundario btn-regalo-carta">
+          💌 Leer la Carta Completa de Aniversario
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENÚ DE INICIO (Diseño Minimalista y Despejado) -->
+  <section id="menu-inicio" class="pantalla" role="dialog" aria-labelledby="titulo-juego">
+    <button id="btn-salir-vista-3d" type="button" class="btn-celestial btn-salir-vista-3d oculto" aria-label="Volver al menú principal">
+      ↩️ Volver al Menú
+    </button>
+    <div class="panel-celestial panel-menu-principal">
+      <div class="menu-top-acciones">
+        <button id="btn-abrir-dedicatoria" type="button" class="dedicatoria-amor-badge" aria-label="Abrir historia de origen y dedicatoria especial del juego">
+          <span class="icono-amor">💝</span> Dedicatoria <span class="badge-leer-carta">💌</span>
+        </button>
+        <button id="btn-vista-previa-menu" type="button" class="btn-vista-previa-menu" aria-label="Ver recorrido 3D de la pista en pantalla completa" title="Ver pista en 3D">
+          👁️ Vista 3D
+        </button>
+      </div>
+
+      <div class="marca-bless-emblema">
+        <div class="logo-svg-wrapper" aria-hidden="true">
+          <img src="assets/logo.svg?v=9" alt="Bless Kart: La Nueva Jerusalén" class="logo-svg-grafico" width="680" height="230">
+        </div>
+        <h1 id="titulo-juego" class="sr-only">Bless Kart — La Nueva Jerusalén</h1>
+      </div>
+
+      <!-- Perfil Compacto en 1 Fila -->
+      <div class="resumen-perfil" aria-label="Estadísticas del jugador">
+        <button id="btn-menu-piloto" type="button" class="stat-pill stat-pill-clickable" aria-label="Cambiar corredor seleccionado">
+          <span class="etiqueta">Piloto</span>
+          <strong id="menu-piloto-actual">Moisés</strong> <span id="menu-piloto-icono">🧔‍♂️</span>
+        </button>
+        <div class="stat-pill">
+          <span class="etiqueta">Monedas</span>
+          <strong id="menu-monedas">0</strong> 🪙
+        </div>
+        <div class="stat-pill">
+          <span class="etiqueta">Récord</span>
+          <strong id="menu-record">--:--.-</strong> ⏱️
+        </div>
+      </div>
+
+      <!-- Chip compacto de Habilidad del Piloto -->
+      <button id="menu-piloto-don-chip" type="button" class="menu-piloto-don-chip" aria-label="Cambiar corredor o ver habilidades en la Galería">
+        <span id="menu-don-texto" class="menu-don-texto">✨ Paso por el Mar Rojo: Inmune en jardines</span>
+        <span id="menu-don-stats" class="menu-don-stats">⚡102 · 🚀102 · 🎯106</span>
+      </button>
+
+      <!-- Evento Especial del Día 21 de cada mes (solo visible los días 21) -->
+      <div id="menu-reto-21" class="menu-reto-21 oculto" role="status" aria-live="polite"></div>
+
+      <!-- Selector de Modo de Juego: Historia vs Carrera Libre -->
+      <div class="modo-juego-tabs" role="tablist" aria-label="Modo de Juego">
+        <button id="tab-modo-historia" type="button" class="tab-modo activo" role="tab" aria-selected="true">
+          📖 Historia
+        </button>
+        <button id="tab-modo-libre" type="button" class="tab-modo" role="tab" aria-selected="false">
+          🏁 Carrera Libre
+        </button>
+      </div>
+
+      <!-- Tarjeta Compacta de Progreso (Visible en Modo Historia) -->
+      <div id="panel-modo-historia" class="tarjeta-progreso-historia" role="region" aria-label="Progreso de la Campaña">
+        <div class="cabecera-progreso-historia">
+          <strong id="texto-progreso-historia" class="progreso-texto-cap">Capítulo 1 de 13 · Calles de Oro</strong>
+        </div>
+        <div id="historia-stepper-caps" class="historia-stepper-caps" aria-label="Capítulos de la historia"></div>
+        <div class="barra-progreso-historia-bg">
+          <div id="barra-historia-relleno" class="barra-progreso-historia-fill" style="width: 0%;"></div>
+        </div>
+        <p id="subtitulo-capitulo-actual" class="subtitulo-cap-historia">Dos son mejores que uno · El inicio del pacto</p>
+      </div>
+
+      <!-- Selector de Circuito Celestial (Visible en Carrera Libre) -->
+      <div id="bloque-selector-pista" class="selector-pista-bloque oculto" role="group" aria-label="Selección de circuito">
+        <div id="menu-pistas-grid" class="menu-pistas-grid" role="radiogroup" aria-label="Circuitos disponibles"></div>
+        <select id="select-pista" class="sr-only" aria-label="Circuito de la Nueva Jerusalén">
+          <option value="calles_oro">1. Calles de Oro (Metrópoli de Jaspe)</option>
+          <option value="penascos_agua_viva">2. Peñascos de Agua Viva (Lienzo de Susi)</option>
+          <option value="rio_vida">3. Río de Agua de Vida (Bosques y Cascadas)</option>
+          <option value="monte_sion">4. Cumbres del Monte Sión (Jardines Colgantes)</option>
+          <option value="autopista_cielos">5. Autopista de los Cielos (Vuelo y Disparos)</option>
+          <option value="islas_planeta_azul">6. Islas del Planeta Azul (Pista de Susi)</option>
+          <option value="cristales_alba">7. Cristales del Alba (Trillion Moments · Susi)</option>
+          <option value="finca_sueno">8. Finca del Amor · Mi Especial Tesoro (Bonus)</option>
+          <option value="sendero_estrella">9. Sendero de la Estrella (Familiar)</option>
+        </select>
+        <p id="pista-subtitulo" class="subtitulo-pista">Torres de jaspe, puertas de perla y avenidas resplandecientes</p>
+        <div class="fila-config-libre">
+          <button id="btn-modo-libre-tipo" type="button" class="btn-celestial btn-secundario btn-compacto-fila">
+            🏆 Carrera Clásica
+          </button>
+          <button id="btn-vueltas-config" type="button" class="btn-celestial btn-secundario btn-compacto-fila">
+            🔁 Vueltas: Auto
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón Principal Visible de Inmediato + Accesos Directos -->
+      <div class="acciones-menu">
+        <button id="btn-jugar" type="button" class="btn-celestial btn-primario" aria-label="Hacer clic para Jugar">
+          🏁 ¡A Correr! (Cap. 1)
+        </button>
+        <button id="btn-abrir-copa-navidad" type="button" class="btn-copa-navidad-menu" aria-label="Abrir Copa Navidad en Familia y Árbol Comunitario">
+          🎄 Copa Navidad en Familia · Relevos &amp; Árbol 🌟
+        </button>
+        <div class="acciones-secundarias-grid">
+          <button id="btn-abrir-tienda" type="button" class="btn-celestial btn-grid-item" aria-label="Abrir Galería de Corredores">
+            👑 Corredores <span id="badge-tienda-nuevo" class="badge-tienda-nuevo oculto">+1</span>
+          </button>
+          <button id="btn-abrir-cronicas" type="button" class="btn-celestial btn-cronicas btn-grid-item" aria-label="Abrir Crónicas e Historia">
+            📜 Historia
+          </button>
+          <button id="btn-abrir-discipulado" type="button" class="btn-celestial btn-discipulado-destacado btn-grid-item" aria-label="Abrir Devocional Diario">
+            📖 Devocional <span id="badge-racha-menu" class="badge-racha">🔥 1</span>
+          </button>
+          <button id="btn-abrir-trofeos" type="button" class="btn-celestial btn-trofeos btn-grid-item" aria-label="Abrir Vitrina de Trofeos">
+            🏆 Trofeos <span id="badge-trofeos-menu" class="badge-trofeos-menu">0/9</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Opciones, Perfil y Respaldo en Desplegable Ordenado -->
+      <details class="ajustes-desplegable">
+        <summary class="btn-ajustes-toggle">⚙️ Ajustes, Nombre y Audio</summary>
+
+        <div class="menu-nombre-bar" role="group" aria-label="Nombre del jugador">
+          <label for="input-nombre-jugador" class="menu-nombre-label">🏷️ Nombre</label>
+          <input id="input-nombre-jugador" type="text" class="input-nombre-jugador" maxlength="22" autocomplete="nickname" placeholder="Tu nombre (opcional)...">
+          <button id="btn-guardar-nombre" type="button" class="btn-guardar-nombre" aria-label="Guardar tu nombre de jugador">✓ Guardar</button>
+        </div>
+
+        <div class="ajustes-menu" role="group" aria-label="Opciones de conducción, calidad y sonido">
+          <button id="btn-dificultad" type="button" class="btn-celestial btn-secundario">
+            ⚖️ Dificultad: Adaptativa
+          </button>
+          <button id="btn-auto-gas" type="button" class="btn-celestial btn-secundario" aria-pressed="true">
+            🚀 Auto-Acelerar: SÍ
+          </button>
+          <button id="btn-sensibilidad" type="button" class="btn-celestial btn-secundario">
+            🎯 Dirección: Suave
+          </button>
+          <button id="btn-asistencia-giro" type="button" class="btn-celestial btn-secundario" aria-pressed="true">
+            🛡️ Asistencia: SÍ
+          </button>
+          <button id="btn-fantasma" type="button" class="btn-celestial btn-secundario" aria-pressed="true">
+            👻 Fantasma: SÍ
+          </button>
+          <div class="campo-ajuste">
+            <label for="select-calidad">Gráficos:</label>
+            <select id="select-calidad" aria-label="Selector de calidad gráfica">
+              <option value="auto">Automático</option>
+              <option value="ALTA">Alta</option>
+              <option value="BAJA">Fluida</option>
+            </select>
+          </div>
+          <button id="btn-mute" type="button" class="btn-celestial btn-secundario btn-licencia-ancho" aria-pressed="false">
+            🔊 Sonido: SÍ
+          </button>
+          <div class="mezclador-audio-bloque" role="group" aria-label="Mezclador de volumen">
+            <label class="mezclador-fila">
+              <span>🎵 Música <strong id="lbl-vol-musica-menu">100%</strong></span>
+              <input id="range-vol-musica-menu" type="range" min="0" max="100" step="5" value="100" aria-label="Volumen de la música">
+            </label>
+            <label class="mezclador-fila">
+              <span>🔊 Efectos <strong id="lbl-vol-sfx-menu">100%</strong></span>
+              <input id="range-vol-sfx-menu" type="range" min="0" max="100" step="5" value="100" aria-label="Volumen de efectos y motor">
+            </label>
+          </div>
+          <button id="btn-exportar-progreso" type="button" class="btn-celestial btn-secundario" aria-label="Descargar respaldo firmado de tu progreso">
+            💾 Respaldar
+          </button>
+          <button id="btn-importar-progreso" type="button" class="btn-celestial btn-secundario" aria-label="Restaurar respaldo firmado de progreso">
+            📂 Restaurar
+          </button>
+          <button id="btn-abrir-licencia" type="button" class="btn-celestial btn-secundario btn-licencia-ancho" aria-label="Ver licencia y créditos de terceros">
+            📄 Licencia y Créditos
+          </button>
+        </div>
+        <input id="input-importar-progreso" type="file" accept=".json,application/json" class="oculto" aria-hidden="true">
+        <p id="estado-respaldo-seguro" class="estado-respaldo-seguro oculto" aria-live="polite"></p>
+      </details>
+
+      <!-- Versículo y Guía Discretos al Pie -->
+      <div id="menu-angel-guia" class="menu-angel-guia menu-angel-compacto" aria-live="polite">
+        <span class="angel-etiqueta-speaker">👼 Ángel:</span>
+        <p id="menu-angel-texto" class="angel-menu-texto">Listo para correr en el cielo.</p>
+      </div>
+
+      <blockquote class="caja-versiculo caja-versiculo-menu" aria-live="polite">
+        <button id="btn-rotar-versiculo" type="button" class="btn-rotar-versiculo" aria-label="Ver otro versículo bíblico" title="Otro versículo">🔄</button>
+        <p id="menu-versiculo-texto">«¿No saben que los que corren en el estadio, todos en verdad corren, pero solo uno obtiene el premio? Corran de tal modo que ganen.»</p>
+        <cite id="menu-versiculo-cita">— 1 Corintios 9:24 (NBLA)</cite>
+      </blockquote>
+
+      <footer class="menu-footer-contacto" aria-label="Contacto del creador">
+        <span class="menu-footer-credito">Hecho con cariño por Efraín G.B.</span>
+        <a id="link-contacto-menu" href="mailto:efraingbtech@gmail.com?subject=Bless%20Kart%20%E2%80%94%20Comentarios" class="btn-contacto-correo" aria-label="Escribir a efraingbtech@gmail.com">
+          <span aria-hidden="true">✉️</span>
+          <span>efraingbtech@gmail.com</span>
+        </a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- TIENDA DE PERSONAJES (GALERÍA DE CORREDORES) -->
+  <section id="tienda" class="pantalla oculto" role="dialog" aria-labelledby="titulo-tienda">
+    <div class="panel-celestial panel-ancho">
+      <header class="cabecera-tienda">
+        <div>
+          <h2 id="titulo-tienda">Galería de Corredores</h2>
+          <p class="subtitulo-menu">Elige o desbloquea pilotos con tus monedas</p>
+        </div>
+        <div class="saldo-tienda" aria-live="polite">
+          <strong id="tienda-saldo">0</strong> 🪙
+        </div>
+      </header>
+
+      <div id="tienda-progreso-bloque" class="tienda-progreso-bloque" aria-live="polite">
+        <div class="tienda-progreso-fila">
+          <strong id="tienda-equipo-conteo">👑 Equipo: 4 / 20 Corredores</strong>
+          <span id="tienda-proximo-texto" class="tienda-proximo-texto"></span>
+        </div>
+        <div class="barra-progreso-historia-bg">
+          <div id="tienda-progreso-fill" class="barra-progreso-historia-fill" style="width: 18%;"></div>
+        </div>
+      </div>
+
+      <div id="tienda-banner-desbloqueo" class="tienda-banner-desbloqueo oculto" aria-live="polite">
+        <span id="tienda-banner-texto"></span>
+        <button id="btn-probar-corredor-tienda" type="button" class="btn-celestial btn-probar-tienda">
+          🏁 ¡Probar en la Pista!
+        </button>
+      </div>
+
+      <div id="tienda-filtros" class="tienda-filtros" role="tablist" aria-label="Filtrar corredores y cosméticos">
+        <button type="button" class="filtro-tienda-btn activo" data-filtro="TODOS" id="filtro-tienda-todos">Todos</button>
+        <button type="button" class="filtro-tienda-btn" data-filtro="EQUIPO" id="filtro-tienda-equipo">En mi equipo</button>
+        <button type="button" class="filtro-tienda-btn" data-filtro="BLOQUEADOS" id="filtro-tienda-bloqueados">Por desbloquear</button>
+        <button type="button" class="filtro-tienda-btn filtro-tienda-cosmeticos" data-filtro="COSMETICOS" id="filtro-tienda-cosmeticos">✨ Cosméticos</button>
+      </div>
+
+      <div id="tienda-lista" class="grid-personajes" role="list" aria-label="Lista de personajes disponibles"></div>
+
+      <div class="pie-tienda">
+        <button id="btn-cerrar-tienda" type="button" class="btn-celestial btn-primario" aria-label="Volver al menú principal">
+          ← Volver al Menú
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERLAY DE SHOWROOM 3D EN VIVO (Visor giratorio 360° de los 20 corredores) -->
+  <section id="overlay-showroom-3d" class="overlay-showroom-3d oculto" role="region" aria-label="Visor 3D de corredor">
+    <div class="showroom-tarjeta">
+      <div class="showroom-info">
+        <div class="showroom-top-row">
+          <span id="showroom-badge" class="showroom-badge">👁️ SHOWROOM 3D · 1 / 20</span>
+          <span id="showroom-monedas" class="showroom-monedas">🪙 0</span>
+        </div>
+        <strong id="showroom-nombre" class="showroom-nombre">Moisés</strong>
+        <span id="showroom-titulo" class="showroom-titulo">Libertador del Mar Rojo</span>
+        <div class="showroom-stats-grid" aria-label="Estadísticas del vehículo">
+          <div class="showroom-stat-item"><span>⚡ Vel</span><div class="barra"><i id="showroom-bar-vel" style="width:82%"></i></div></div>
+          <div class="showroom-stat-item"><span>🚀 Acel</span><div class="barra"><i id="showroom-bar-acel" style="width:82%"></i></div></div>
+          <div class="showroom-stat-item"><span>🎯 Giro</span><div class="barra"><i id="showroom-bar-giro" style="width:85%"></i></div></div>
+        </div>
+        <p id="showroom-habilidad" class="showroom-habilidad"></p>
+      </div>
+      <button id="btn-showroom-accion" type="button" class="btn-celestial btn-primario btn-showroom-accion">✓ Piloto Activo</button>
+      <div class="showroom-controles">
+        <button id="btn-showroom-prev" type="button" class="btn-celestial btn-secundario btn-showroom-nav" aria-label="Ver corredor anterior">◀</button>
+        <button id="btn-showroom-volver" type="button" class="btn-celestial btn-secundario btn-showroom-volver">← Volver a la Galería</button>
+        <button id="btn-showroom-next" type="button" class="btn-celestial btn-secundario btn-showroom-nav" aria-label="Ver siguiente corredor">▶</button>
+      </div>
+      <p class="showroom-tip">🖱️ Arrastra para girar 360° · Rueda para zoom · ◀ ▶ cambiar corredor</p>
+    </div>
+  </section>
+
+  <!-- MODAL DE HISTORIA BÍBLICA Y HABILIDAD DEL CORREDOR -->
+  <section id="modal-lore-personaje" class="pantalla oculto" role="dialog" aria-labelledby="lore-nombre">
+    <div class="panel-celestial panel-compacto">
+      <p class="insignia-superior">📜 HISTORIA BÍBLICA Y HABILIDAD</p>
+      <h2 id="lore-nombre" class="titulo-principal">Moisés</h2>
+      <p id="lore-titulo" class="subtitulo-menu">Libertador del Mar Rojo</p>
+      <div class="lore-don-bloque">
+        <span class="insignia-don">✨ Habilidad en Pista</span>
+        <strong id="lore-don-nombre">Paso por el Mar Rojo</strong>
+        <p id="lore-don-desc">Inmune a la ralentización en jardines y arcenes.</p>
+      </div>
+      <blockquote class="caja-versiculo" style="margin: 0.9rem 0;">
+        <p id="lore-historia-texto"></p>
+        <cite id="lore-cita"></cite>
+      </blockquote>
+      <div class="acciones-menu">
+        <button id="btn-cerrar-lore" type="button" class="btn-celestial btn-primario" aria-label="Cerrar historia">
+          ✓ Entendido
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DEDICATORIA DE 1.ER ANIVERSARIO PARA SUSI -->
+  <section id="modal-dedicatoria" class="pantalla oculto" role="dialog" aria-labelledby="titulo-dedicatoria">
+    <div class="panel-celestial panel-dedicatoria">
+      <p class="insignia-superior">💍 CARTA DE AMOR & 1.ER ANIVERSARIO 💍</p>
+      <h2 id="titulo-dedicatoria" class="titulo-principal titulo-dedicatoria">Para mi amada esposa Susi</h2>
+      <p class="subtitulo-dedicatoria">Un regalo nacido del corazón en nuestro primer año de casados (21 de Noviembre de 2026)</p>
+      
+      <div class="pergamino-dedicatoria">
+        <p class="parrafo-dedicatoria">
+          Mi amada <strong>Susi</strong>:
+        </p>
+        <p class="parrafo-dedicatoria">
+          Cada pista celestial, cada destello de luz, cada cielo estrellado y cada línea de código de <strong>Bless Kart</strong> fue creada pensando en ti y en tu hermosa sonrisa. Este juego es mi regalo de amor para celebrar nuestro <strong>primer aniversario de matrimonio</strong> que, si Dios lo permite, cumplimos este <strong>21 de noviembre del 2026</strong>.
+        </p>
+        <p class="parrafo-dedicatoria">
+          Doy gracias a Dios Padre todos los días por el inmenso regalo de tu vida, por tu ternura, tu dulzura y por concederme la bendición de caminar a tu lado en esta hermosa carrera de fe y de amor.
+        </p>
+        <p class="parrafo-dedicatoria">
+          Incluso dos de los circuitos de este mundo —<strong>«Peñascos de Agua Viva»</strong> e <strong>«Islas del Planeta Azul»</strong>— nacieron directamente de tus pinturas hechas a mano, para que tu arte y tu creatividad vivan para siempre dentro de este regalo. 🎨🪐
+        </p>
+        <blockquote class="caja-versiculo" style="margin: 0.95rem 0; border-left-color: #ec4899;">
+          <p>«El que halla esposa halla algo bueno y alcanza el favor del Señor.»</p>
+          <cite>— Proverbios 18:22 (NBLA)</cite>
+        </blockquote>
+        <blockquote class="caja-versiculo" style="margin: 0.95rem 0; border-left-color: #38bdf8;">
+          <p>«Las muchas aguas no podrán extinguir el amor, ni los ríos lo apagarán.»</p>
+          <cite>— Cantares 8:7 (NBLA)</cite>
+        </blockquote>
+        <p class="parrafo-dedicatoria firma-dedicatoria">
+          Con todo mi amor eterno e incondicional,<br>
+          <strong>Tu esposo que te ama, Efraín G.B.</strong> 💖
+        </p>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 1.15rem;">
+        <button id="btn-cerrar-dedicatoria" type="button" class="btn-celestial btn-primario" aria-label="Cerrar dedicatoria con bendición">
+          💝 ¡Te Amo con Todo Mi Corazón!
+        </button>
+        <button id="btn-dedicatoria-pista-susi" type="button" class="btn-celestial btn-secundario" aria-label="Ver las pistas inspiradas en las pinturas de Susi">
+          🎨 Ir a las Pistas Pintadas por Susi
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE LICENCIA Y CRÉDITOS DE TERCEROS -->
+  <section id="modal-licencia" class="pantalla oculto" role="dialog" aria-labelledby="titulo-licencia">
+    <div class="panel-celestial panel-compacto panel-licencia">
+      <p class="insignia-superior">📄 CÓDIGO DISPONIBLE · UMBRAL COMERCIAL</p>
+      <h2 id="titulo-licencia" class="titulo-principal" style="font-size: 1.65rem;">Licencia y Créditos</h2>
+      <p class="subtitulo-menu">Bless Kart — La Nueva Jerusalén · Copyright © 2026 Efraín G.B.</p>
+
+      <div class="licencia-bloque">
+        <strong class="licencia-subtitulo">⚖️ Licencia Propia (ver archivo LICENSE)</strong>
+        <ul class="licencia-lista">
+          <li><strong>Gratis y abierto para estudiar y modificar:</strong> uso personal, familiar, educativo, iglesias/ministerios y proyectos sin fines de lucro.</li>
+          <li><strong>Pequeños proyectos comerciales:</strong> gratis hasta <strong>USD $10,000</strong> en ingresos brutos anuales relacionados con el software.</li>
+          <li><strong>Licencia comercial obligatoria:</strong> al superar <strong>USD $10,000 anuales</strong> se requiere acuerdo comercial escrito con el autor.</li>
+          <li><strong>Atribución y réplicas:</strong> conservar <code>LICENSE</code> y <code>THIRD_PARTY_NOTICES.md</code>; para réplicas públicas de terceros se debe retirar o cambiar la dedicatoria personal a Susi y evitar el uso de la marca <em>Bless Kart</em> sin permiso escrito.</li>
+        </ul>
+      </div>
+
+      <div class="licencia-bloque">
+        <strong class="licencia-subtitulo">🧩 Créditos y Componentes de Terceros</strong>
+        <ul class="licencia-lista">
+          <li><strong>Three.js r128</strong> (<code>lib/three.min.js</code>) — Copyright © 2010–2021 Three.js Authors · <strong>Licencia MIT</strong>.</li>
+          <li><strong>Citas Bíblicas:</strong> Nueva Biblia de las Américas (<strong>NBLA</strong>), The Lockman Foundation.</li>
+          <li><strong>Arte y Audio:</strong> Audio 100% procedural (Web Audio API); pistas <em>Peñascos de Agua Viva</em>, <em>Islas del Planeta Azul</em>, <em>Cristales del Alba</em> y <em>Finca del Amor</em> inspiradas en obras de Susi.</li>
+          <li><strong>Contacto del autor:</strong> <a id="link-contacto-licencia" href="mailto:efraingbtech@gmail.com?subject=Bless%20Kart%20%E2%80%94%20Contacto" class="enlace-correo-licencia">efraingbtech@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 0.9rem;">
+        <button id="btn-cerrar-licencia" type="button" class="btn-celestial btn-primario" aria-label="Cerrar ventana de licencia">
+          ✓ Entendido
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE PAN DE VIDA & DISCIPULADO DIARIO -->
+  <section id="modal-discipulado" class="pantalla oculto" role="dialog" aria-labelledby="titulo-discipulado">
+    <div class="panel-celestial panel-discipulado">
+      <header class="cabecera-discipulado">
+        <span class="insignia-superior">📖 PAN DE VIDA</span>
+        <h2 id="titulo-discipulado" class="titulo-principal" style="font-size: 1.65rem;">La Carrera de la Fe</h2>
+      </header>
+
+      <div id="discipulado-tabs" class="modal-tabs-nav" role="tablist" aria-label="Secciones del devocional">
+        <button id="tab-dev-hoy" type="button" class="modal-tab-btn activo" data-tab-grupo="discipulado" data-tab-panel="panel-dev-hoy" role="tab" aria-selected="true">📖 Hoy</button>
+        <button id="tab-dev-evangelio" type="button" class="modal-tab-btn" data-tab-grupo="discipulado" data-tab-panel="panel-dev-evangelio" role="tab" aria-selected="false">✝️ Evangelio &amp; Códice</button>
+        <button id="tab-dev-gemas" type="button" class="modal-tab-btn" data-tab-grupo="discipulado" data-tab-panel="panel-dev-gemas" role="tab" aria-selected="false">📜 Gemas</button>
+      </div>
+
+      <div id="panel-dev-hoy" class="modal-tab-panel" data-tab-grupo="discipulado">
+        <!-- Bloque de Racha de Fidelidad -->
+        <div class="bloque-racha-fidelidad">
+          <div class="racha-cabecera">
+            <div>
+              <span class="racha-icono-fuego">🔥</span>
+              <strong id="discipulado-racha-texto">Racha de Fidelidad: Día 1</strong>
+            </div>
+            <button id="btn-reclamar-devocional" type="button" class="btn-celestial btn-reclamar-racha" aria-label="Confirmar lectura devocional de hoy">
+              📖 Confirmar Lectura (+50 🪙)
+            </button>
+          </div>
+          <div id="racha-indicadores-semana" class="racha-semana-pills"></div>
+        </div>
+
+        <!-- Devocional de Hoy -->
+        <article class="tarjeta-devocional-hoy">
+          <div class="devocional-tema-badge">
+            <span id="dev-tema-texto">✨ Perseverancia & Propósito</span>
+          </div>
+          <h3 id="dev-titulo-texto" class="devocional-titulo">Correr con Paciencia la Carrera de la Fe</h3>
+          
+          <blockquote class="caja-versiculo devocional-versiculo" aria-live="polite">
+            <p id="dev-versiculo-texto">«Por tanto, puesto que tenemos en derredor nuestro tan gran nube de testigos, despojémonos también de todo peso y del pecado que tan fácilmente nos envuelve, y corramos con paciencia la carrera que tenemos por delante, puestos los ojos en Jesús, el autor y consumador de la fe.»</p>
+            <cite id="dev-cita-texto">— Hebreos 12:1-2 (NBLA)</cite>
+          </blockquote>
+
+          <div class="devocional-cuerpo">
+            <h4 class="subtitulo-seccion-dev">🌿 Reflexión para tu Caminar Hoy:</h4>
+            <p id="dev-reflexion-texto" class="texto-reflexion"></p>
+            
+            <h4 class="subtitulo-seccion-dev">🙏 Oración Guiada del Día:</h4>
+            <p id="dev-oracion-texto" class="texto-oracion"></p>
+          </div>
+        </article>
+
+        <!-- Desafío de Carrera de Hoy (Daily Quest) -->
+        <div class="tarjeta-desafio-diario">
+          <div class="desafio-icono-box">🎯</div>
+          <div class="desafio-info">
+            <span class="desafio-subtitulo">DESAFÍO DE FE DE HOY</span>
+            <strong id="desafio-titulo" class="desafio-nombre">🏁 Carrera de Fidelidad</strong>
+            <p id="desafio-desc" class="desafio-descripcion">Completa al menos 1 carrera celestial hoy</p>
+          </div>
+          <div class="desafio-estado-caja">
+            <span id="desafio-recompensa-badge" class="badge-premio-desafio">+60 🪙</span>
+            <span id="desafio-estado-texto" class="estado-desafio-pill">Pendiente</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-dev-evangelio" class="modal-tab-panel oculto" data-tab-grupo="discipulado">
+        <!-- Mapa del Evangelio en 4 Pasos -->
+        <div class="mapa-evangelio-bloque" aria-label="Resumen del Evangelio en 4 pasos">
+          <strong class="mapa-evangelio-titulo">✝️ El Mensaje Central de la Biblia en 4 Pasos</strong>
+          <div class="mapa-evangelio-grid">
+            <div class="evangelio-paso paso-creacion">
+              <span class="evangelio-num">🌱 1. Creación</span>
+              <p>Dios creó todo bueno y nos hizo para conocerlo, amarlo y gozarnos en Él. <cite>(Génesis 1:1, 31)</cite></p>
+            </div>
+            <div class="evangelio-paso paso-caida">
+              <span class="evangelio-num">💔 2. Caída</span>
+              <p>Todos pecamos y nos apartamos de la gloria de Dios; nadie puede salvarse por méritos propios. <cite>(Romanos 3:23)</cite></p>
+            </div>
+            <div class="evangelio-paso paso-redencion">
+              <span class="evangelio-num">✝️ 3. Redención en Cristo</span>
+              <p>Jesús murió en la cruz por pecadores y resucitó para dar perdón y vida nueva por gracia mediante la fe. <cite>(Romanos 5:8)</cite></p>
+            </div>
+            <div class="evangelio-paso paso-nueva">
+              <span class="evangelio-num">🏙️ 4. Nueva Creación</span>
+              <p>Quienes confían en Cristo vivirán para siempre con Dios en la Nueva Jerusalén, sin más muerte ni dolor. <cite>(Apocalipsis 21:3-5)</cite></p>
+            </div>
+          </div>
+          <p class="mapa-evangelio-cierre">✨ La mayor alegría del cielo no son sus calles de oro, sino ver y disfrutar a Dios cara a cara por medio de Jesucristo <em>(Salmo 16:11 · Apocalipsis 21:3)</em>.</p>
+        </div>
+
+        <!-- Glosario Visual Bíblico (Códice interactivo para niños y padres) -->
+        <div id="glosario-biblico-bloque" class="glosario-biblico-bloque" aria-label="Glosario visual bíblico">
+          <div class="glosario-cabecera">
+            <strong class="glosario-titulo">📖 Glosario Visual del Códice</strong>
+            <span class="glosario-sub">Toca un concepto del juego para leer qué enseña la Biblia</span>
+          </div>
+          <div id="glosario-chips" class="glosario-chips" role="tablist" aria-label="Términos bíblicos del juego"></div>
+          <div id="glosario-detalle" class="glosario-detalle" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="panel-dev-gemas" class="modal-tab-panel oculto" data-tab-grupo="discipulado">
+        <!-- Colección de Sabiduría (Versículos Atesorados) -->
+        <div class="bloque-coleccion-sabiduria">
+          <div class="cabecera-coleccion">
+            <strong>📜 Gemas Atesoradas en tu Corazón</strong>
+            <span id="contador-gemas-coleccion" class="contador-gemas">2 / 12 Pasajes</span>
+          </div>
+          <div id="lista-versiculos-coleccionados" class="grid-gemas-sabiduria"></div>
+        </div>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 0.9rem;">
+        <button id="btn-cerrar-discipulado" type="button" class="btn-celestial btn-primario" aria-label="Cerrar y volver al menú">
+          ← Volver al Menú
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL PRÓLOGO DE HISTORIA (El Peregrino en la Nueva Jerusalén) -->
+  <section id="modal-prologo-historia" class="pantalla oculto" role="dialog" aria-labelledby="prologo-titulo">
+    <div class="panel-celestial panel-historia">
+      <div class="prologo-encabezado">
+        <span id="prologo-num-cap" class="insignia-superior">CAPÍTULO 1 DE 5</span>
+        <h2 id="prologo-titulo" class="titulo-principal">El Valle de la Decisión & Las Puertas de Perla</h2>
+        <p id="prologo-pista" class="subtitulo-menu">Circuito: 1. Calles de Oro</p>
+      </div>
+
+      <div class="prologo-mision-caja">
+        <span id="prologo-objetivo-badge" class="badge-objetivo-historia">🎯 Misión de Victoria: Llega en el Top 3</span>
+        <span id="prologo-badge-tranquilo" class="prologo-badge-tranquilo oculto"></span>
+      </div>
+
+      <div id="prologo-invitacion-bloque" class="prologo-invitacion-emperatriz oculto">
+        <strong id="prologo-invitacion-titulo" class="invitacion-emperatriz-titulo">🌟 Bienvenida a la Aventura, Susi</strong>
+        <p id="prologo-invitacion-texto" class="invitacion-emperatriz-texto"></p>
+      </div>
+
+      <blockquote class="caja-versiculo" style="margin: 0.85rem 0;">
+        <p id="prologo-versiculo"></p>
+        <cite id="prologo-cita"></cite>
+      </blockquote>
+
+      <div class="prologo-cuerpo">
+        <p id="prologo-texto" class="texto-prologo-narrativo"></p>
+
+        <!-- Nota breve de dedicatoria -->
+        <div id="prologo-amor-bloque" class="prologo-amor-bloque">
+          <div class="amor-cabecera">
+            <span>💌</span>
+            <strong>Nota de Efraín</strong>
+          </div>
+          <p id="prologo-carta-amor" class="texto-carta-amor"></p>
+        </div>
+
+        <div id="prologo-rival-texto" class="prologo-rival-mensaje"></div>
+        <div class="oracion-capitulo-bloque">
+          <strong>🙏 Oración Breve:</strong>
+          <p id="prologo-oracion" class="texto-oracion-cap"></p>
+        </div>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 1.15rem;">
+        <button id="btn-iniciar-carrera-capitulo" type="button" class="btn-celestial btn-primario btn-iniciar-historia">
+          ⚡ ¡Comenzar Carrera del Capítulo!
+        </button>
+        <button id="btn-cerrar-prologo" type="button" class="btn-celestial btn-secundario">
+          ← Volver
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL EPÍLOGO DE HISTORIA -->
+  <section id="modal-epilogo-historia" class="pantalla oculto" role="dialog" aria-labelledby="epilogo-titulo">
+    <div class="panel-celestial panel-historia">
+      <div class="epilogo-encabezado">
+        <span id="epilogo-insignia" class="insignia-superior">👑 Etapa Completada</span>
+        <h2 id="epilogo-titulo" class="titulo-principal">¡Capítulo Completado!</h2>
+      </div>
+
+      <div class="epilogo-pergamino">
+        <p id="epilogo-texto" class="texto-epilogo-narrativo"></p>
+
+        <!-- Mensaje Especial de Aniversario de Bodas (Al terminar la historia) -->
+        <div id="epilogo-amor-aniversario" class="epilogo-amor-aniversario oculto">
+          <div class="aniversario-corona-badge">💍 1.ER ANIVERSARIO DE BODAS · 21/11/2026 💍</div>
+          <h3 class="titulo-amor-aniversario">«Tu pueblo será mi pueblo, y tu Dios mi Dios» (Rut 1:16, NBLA)</h3>
+          <p id="epilogo-carta-aniversario" class="texto-carta-aniversario"></p>
+          <blockquote class="caja-versiculo" style="margin: 0.8rem 0; border-left-color: #ec4899;">
+            <p>«Las muchas aguas no podrán extinguir el amor, ni los ríos lo apagarán.»</p>
+            <cite>— Cantares 8:7 (NBLA)</cite>
+          </blockquote>
+        </div>
+
+        <div class="epilogo-recompensa-bloque">
+          <span class="icono-recompensa-epilogo">🪙</span>
+          <strong id="epilogo-premio">+120 Monedas de recompensa</strong>
+        </div>
+        <p id="epilogo-siguiente-aviso" class="epilogo-aviso-siguiente"></p>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 1.2rem;">
+        <button id="btn-continuar-epilogo" type="button" class="btn-celestial btn-primario">
+          ✨ Continuar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL CRÓNICAS DEL PEREGRINO & PACTO DE AMOR (BIBLIOTECA DE HISTORIA) -->
+  <section id="modal-cronicas-historia" class="pantalla oculto" role="dialog" aria-labelledby="titulo-cronicas">
+    <div class="panel-celestial panel-historia panel-cronicas">
+      <header class="cabecera-trofeos">
+        <span class="insignia-superior">📜 MEMORIAS DE LA NUEVA JERUSALÉN 📜</span>
+        <h2 id="titulo-cronicas" class="titulo-principal" style="font-size: 1.8rem;">Crónicas del Peregrino</h2>
+        <p id="cronicas-subtitulo" class="subtitulo-menu">Un viaje de fe, perseverancia y esperanza en Cristo · Modo Historia</p>
+      </header>
+
+      <!-- Selector de Capítulos en Pestañas (Temporadas 1, 2 y 3) -->
+      <div class="cronicas-tabs-capitulos" role="tablist">
+        <button type="button" class="tab-cronica activo" data-cap="1" id="tab-cronica-1">Cap. 1: Calles de Oro</button>
+        <button type="button" class="tab-cronica" data-cap="2" id="tab-cronica-2">Cap. 2: Lienzo de Susi</button>
+        <button type="button" class="tab-cronica" data-cap="3" id="tab-cronica-3">Cap. 3: Río de Vida</button>
+        <button type="button" class="tab-cronica" data-cap="4" id="tab-cronica-4">Cap. 4: Prueba Extra</button>
+        <button type="button" class="tab-cronica" data-cap="5" id="tab-cronica-5">Cap. 5: Monte Sión</button>
+        <button type="button" class="tab-cronica tab-cronica-t2" data-cap="6" id="tab-cronica-6">T2 · Cap. 6: Cielos</button>
+        <button type="button" class="tab-cronica tab-cronica-t2" data-cap="7" id="tab-cronica-7">T2 · Cap. 7: Planeta Azul</button>
+        <button type="button" class="tab-cronica tab-cronica-t2" data-cap="8" id="tab-cronica-8">T2 · Cap. 8: Cristales Alba</button>
+        <button type="button" class="tab-cronica tab-cronica-t2" data-cap="9" id="tab-cronica-9">T2 · Cap. 9: Finca del Amor</button>
+        <button type="button" class="tab-cronica tab-cronica-t3" data-cap="10" id="tab-cronica-10">T3 · Cap. 10: Finca (8v)</button>
+        <button type="button" class="tab-cronica tab-cronica-t3" data-cap="11" id="tab-cronica-11">T3 · Cap. 11: Alba (7v)</button>
+        <button type="button" class="tab-cronica tab-cronica-t3" data-cap="12" id="tab-cronica-12">T3 · Cap. 12: Planeta (6v)</button>
+        <button type="button" class="tab-cronica tab-cronica-t3" data-cap="13" id="tab-cronica-13">T3 · Cap. 13: Maratón (6v)</button>
+        <button type="button" class="tab-cronica" data-cap="aniversario" id="tab-cronica-aniversario">💝 Aniversario</button>
+      </div>
+
+      <!-- Contenedor del Capítulo Seleccionado -->
+      <div id="cronicas-contenido-capitulo" class="cronicas-vista-capitulo">
+        <!-- Rellenado dinámicamente desde CK.Story -->
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 1.25rem;">
+        <button id="btn-jugar-desde-cronicas" type="button" class="btn-celestial btn-primario">
+          ⚡ Correr Este Capítulo
+        </button>
+        <button id="btn-cerrar-cronicas" type="button" class="btn-celestial btn-secundario">
+          ← Volver al Menú
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE VITRINA DE TROFEOS & LOGROS CELESTIALES -->
+  <section id="modal-trofeos" class="pantalla oculto" role="dialog" aria-labelledby="titulo-trofeos">
+    <div class="panel-celestial panel-trofeos">
+      <header class="cabecera-trofeos">
+        <span class="insignia-superior">🏆 VITRINA CELESTIAL</span>
+        <h2 id="titulo-trofeos" class="titulo-principal" style="font-size: 1.65rem;">Vitrina de Trofeos</h2>
+        <p class="subtitulo-menu">«Ellos lo hacen para recibir una corona corruptible, pero nosotros, una incorruptible.» — 1 Corintios 9:25 (NBLA)</p>
+      </header>
+
+      <div id="trofeos-tabs" class="modal-tabs-nav" role="tablist" aria-label="Secciones de trofeos">
+        <button id="tab-trof-copas" type="button" class="modal-tab-btn activo" data-tab-grupo="trofeos" data-tab-panel="panel-trof-copas" role="tab" aria-selected="true">🏁 Copas</button>
+        <button id="tab-trof-insignias" type="button" class="modal-tab-btn" data-tab-grupo="trofeos" data-tab-panel="panel-trof-insignias" role="tab" aria-selected="false">👑 Insignias y Datos</button>
+      </div>
+
+      <div id="panel-trof-copas" class="modal-tab-panel" data-tab-grupo="trofeos">
+        <!-- Cuadrícula de Copas de Circuitos -->
+        <div class="seccion-copas-circuitos">
+          <div id="grid-copas-circuitos" class="grid-copas"></div>
+        </div>
+      </div>
+
+      <div id="panel-trof-insignias" class="modal-tab-panel oculto" data-tab-grupo="trofeos">
+        <!-- Vitrina de Insignias y Títulos Obtenidos -->
+        <div class="seccion-insignias-trofeos">
+          <div class="cabecera-insignias-trofeos">
+            <h3 class="subtitulo-vitrina">👑 Insignias de la Carrera de la Fe</h3>
+            <span id="contador-insignias-vitrina" class="contador-gemas">0 / 6 Desbloqueadas</span>
+          </div>
+          <div id="grid-insignias-vitrina" class="grid-insignias-vitrina"></div>
+        </div>
+
+        <!-- Estadísticas Históricas del Peregrino -->
+        <div class="seccion-stats-historicas">
+          <div class="stat-caja">
+            <span class="stat-icono">🏁</span>
+            <strong id="stat-carreras-total">0</strong>
+            <span>Carreras</span>
+          </div>
+          <div class="stat-caja">
+            <span class="stat-icono">🏆</span>
+            <strong id="stat-victorias-total">0</strong>
+            <span>Victorias 1º</span>
+          </div>
+          <div class="stat-caja">
+            <span class="stat-icono">⚡</span>
+            <strong id="stat-miniturbos-total">0</strong>
+            <span>Ultra Turbos</span>
+          </div>
+          <div class="stat-caja">
+            <span class="stat-icono">🪙</span>
+            <strong id="stat-monedas-total">0</strong>
+            <span>Monedas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="acciones-menu" style="margin-top: 0.9rem;">
+        <button id="btn-cerrar-trofeos" type="button" class="btn-celestial btn-primario" aria-label="Volver al menú principal">
+          ← Volver al Menú
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE EMPAREJAMIENTO MULTIJUGADOR SIMULADO -->
+  <section id="modal-matchmaking" class="pantalla oculto" role="dialog" aria-labelledby="titulo-matchmaking">
+    <div class="panel-celestial panel-compacto">
+      <p class="insignia-superior">🌐 SALA #SION-777 (8/8)</p>
+      <h2 id="titulo-matchmaking" class="titulo-principal" style="font-size: 1.6rem;">Nueva Jerusalén En Línea</h2>
+      <p id="matchmaking-estado" class="subtitulo-menu">Conectando con la congregación de corredores...</p>
+      <div id="matchmaking-lista" class="grid-matchmaking"></div>
+      <div class="matchmaking-barra-caja">
+        <div id="matchmaking-barra" class="matchmaking-barra-relleno"></div>
+      </div>
+      <div class="acciones-menu" style="margin-top: 0.9rem;">
+        <button id="btn-saltar-matchmaking" type="button" class="btn-celestial btn-primario" aria-label="Iniciar carrera inmediatamente">
+          ⚡ ¡A la Pista Ahora!
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD DE CARRERA (Diseño inspirado en el Arte Conceptual) -->
+  <section id="hud" class="oculto" role="region" aria-label="Indicadores de carrera">
+    <!-- Líneas de velocidad hipersónica en los bordes de la pantalla -->
+    <div id="hud-lineas-velocidad" class="hud-lineas-velocidad oculto" aria-hidden="true"></div>
+    <div id="hud-hitmarker" class="hud-hitmarker oculto" aria-hidden="true">
+      <span class="hm-brazo hm-1"></span>
+      <span class="hm-brazo hm-2"></span>
+      <span class="hm-brazo hm-3"></span>
+      <span class="hm-brazo hm-4"></span>
+    </div>
+    <div id="hud-lado-izq" class="hud-flanco-alerta flanco-izq oculto" aria-hidden="true">◀ RIVAL</div>
+    <div id="hud-lado-der" class="hud-flanco-alerta flanco-der oculto" aria-hidden="true">RIVAL ▶</div>
+
+    <div class="hud-superior">
+      <!-- ESQUINA SUPERIOR IZQUIERDA: Medallón del Piloto + Puesto (3/8) + Distancia al Rival + Barra de Impulso -->
+      <div class="hud-medallon-piloto" aria-label="Estado del corredor">
+        <div id="hud-avatar-piloto" class="avatar-medallon" aria-hidden="true">👑</div>
+        <div class="medallon-info">
+          <div class="medallon-puesto-caja">
+            <strong id="hud-posicion" class="hud-valor-grande">1/8</strong>
+          </div>
+          <div class="barra-impulso-contenedor" title="Medidor de Impulso">
+            <div id="hud-barra-boost" class="barra-impulso-relleno"></div>
+          </div>
+          <span id="hud-duelo-gap" class="hud-duelo-gap oculto" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- CENTRO SUPERIOR: Cronómetro + Vuelta (LAP 2/3) + Progreso de carrera -->
+      <div class="hud-centro-columna">
+        <div id="hud-banner-central" class="hud-banner-central">
+          <strong id="hud-tiempo" class="hud-tiempo-central">00:00.0</strong>
+          <div class="hud-vuelta-central">VUELTA <strong id="hud-vuelta">1/3</strong></div>
+          <div class="hud-carrera-progreso-bg" aria-hidden="true">
+            <div id="hud-carrera-progreso-fill" class="hud-carrera-progreso-fill"></div>
+          </div>
+        </div>
+        <!-- Ángel Copiloto Virtual (Flecha de Curvas + Señales Visuales en Carrera) -->
+        <div id="hud-angel-copiloto" class="hud-angel-copiloto oculto" aria-live="polite">
+          <div class="angel-emblema-box" aria-hidden="true">
+            <svg class="angel-emblema-svg" viewBox="0 0 40 40" width="28" height="28">
+              <ellipse cx="20" cy="7.5" rx="8.5" ry="2.6" fill="none" stroke="#fde047" stroke-width="2.2"/>
+              <path d="M19 20 C12 12, 4 11, 4 17 C4 22, 10 24, 17 24 Z" fill="#e0f2fe"/>
+              <path d="M21 20 C28 12, 36 11, 36 17 C36 22, 30 24, 23 24 Z" fill="#e0f2fe"/>
+              <circle cx="20" cy="18.5" r="5" fill="#fef9c3" stroke="#38bdf8" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div id="angel-flecha-box" class="angel-flecha-box oculto" aria-hidden="true">
+            <span id="angel-flecha-simbolo" class="angel-flecha-simbolo">↖</span>
+          </div>
+          <div class="angel-copiloto-textos">
+            <div class="angel-header-fila">
+              <span class="angel-etiqueta-speaker">Ángel</span>
+              <span id="angel-intensidad-barras" class="angel-intensidad-barras oculto" aria-hidden="true"><span></span><span></span><span></span></span>
+            </div>
+            <span id="angel-copiloto-msg" class="angel-copiloto-msg">Tramo recto</span>
+          </div>
+        </div>
+        <div id="hud-objetivo-vivo" class="hud-objetivo-vivo oculto" aria-live="polite"></div>
+        <div id="hud-feedback-rapido" class="hud-feedback-rapido oculto" aria-live="polite"></div>
+        <div id="hud-rebase-fe" class="hud-rebase-fe oculto" aria-live="assertive">
+          <span>¡¡REBASES DE FE!!</span>
+          <strong>BOOST! 🔥</strong>
+        </div>
+        <div id="hud-miniturbo-banner" class="hud-miniturbo-banner oculto" aria-live="assertive">
+          <span id="miniturbo-tier-icono">⚡</span>
+          <strong id="miniturbo-texto">¡MINI-TURBO!</strong>
+        </div>
+        <div id="hud-evento-rival" class="hud-evento-rival oculto" aria-live="polite"></div>
+        <div id="hud-aviso-contravia" class="hud-aviso-contravia oculto" role="alert" aria-live="assertive">
+          <div class="contravia-icono-box">
+            <span class="icono-alerta-giro">⚠️</span>
+            <span class="icono-flecha-retorno">↩️</span>
+          </div>
+          <div class="contravia-textos">
+            <strong class="contravia-titulo">¡SENTIDO CONTRARIO!</strong>
+            <span class="contravia-subtitulo">DA LA VUELTA · RUTA EQUIVOCADA</span>
+          </div>
+        </div>
+        <div id="hud-terreno" class="aviso-terreno oculto">🌿 Jardín Exterior</div>
+        <div id="hud-versiculo-banner" class="hud-versiculo-banner oculto" aria-live="polite"></div>
+        <!-- Susurros del Camino & Aliento de Amor en Carrera -->
+        <div id="hud-dialogo-historia" class="hud-dialogo-historia oculto" aria-live="polite">
+          <div class="dialogo-historia-avatar" id="dialogo-historia-avatar">🌸</div>
+          <div class="dialogo-historia-contenido">
+            <span class="dialogo-historia-speaker" id="dialogo-historia-speaker">Susi (Rut)</span>
+            <p class="dialogo-historia-texto" id="dialogo-historia-texto">¡Vamos mi amor! Corramos con paciencia y fe.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESQUINA SUPERIOR DERECHA: Minimapa Circular con Aro de Oro + Pausa y Sonido -->
+      <div class="hud-derecha-superior">
+        <div class="contenedor-minimapa" aria-label="Minimapa circular del circuito">
+          <canvas id="minimapa" width="150" height="150"></canvas>
+        </div>
+        <div class="hud-botones-top">
+          <button id="btn-pausa" type="button" class="btn-hud-interactivo" aria-label="Pausar partida (ESC)" title="Pausar (ESC)">⏸</button>
+          <button id="btn-hud-mute" type="button" class="btn-hud-interactivo btn-hud-mute" aria-label="Silenciar o activar sonido (M)" title="Sonido (M)">🔊</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud-semaforo" class="hud-semaforo oculto" aria-hidden="true">
+      <span id="sem-luz-1" class="sem-luz"></span>
+      <span id="sem-luz-2" class="sem-luz"></span>
+      <span id="sem-luz-3" class="sem-luz"></span>
+    </div>
+    <div id="cuenta-regresiva" class="cuenta-regresiva oculto" aria-live="assertive">3</div>
+    <div id="cuenta-tip" class="cuenta-tip oculto" aria-hidden="true">🚦 ¡Presiona 🚀 en el 1!</div>
+    <button id="btn-salida-turbo" type="button" class="btn-salida-turbo oculto" aria-label="Acelerar para arrancar con la mayor velocidad">
+      <span class="salida-turbo-icono">🚀</span>
+      <strong id="btn-salida-turbo-txt" class="salida-turbo-txt">ACELERAR</strong>
+    </button>
+    <button id="btn-poder-lateral" type="button" class="btn-poder-lateral oculto" aria-label="Tocar para lanzar o activar tu poder">
+      <span id="btn-poder-lateral-icono" class="btn-poder-lateral-icono">🛡️</span>
+      <span id="btn-poder-lateral-doble" class="btn-poder-lateral-doble oculto" aria-hidden="true">×2</span>
+      <span id="btn-poder-lateral-mira" class="btn-poder-lateral-mira oculto" aria-hidden="true">🎯</span>
+    </button>
+    <div id="hud-vuelo-badge" class="hud-vuelo-badge oculto" aria-live="polite">✈️ ¡SHIFT / ESPACIO = TRUCO 360°!</div>
+
+    <!-- CHAT DE ALIENTO MULTIJUGADOR SIMULADO (Discreto, animado en pantalla) -->
+    <div id="hud-multi-chat" class="hud-multi-chat oculto" aria-live="polite"></div>
+
+    <!-- CINTILLO SUPERIOR DE GIRO TRIUNFAL 3D (Vista panorámica limpia de los 3 ganadores + fuegos artificiales) -->
+    <div id="hud-celebracion" class="hud-celebracion oculto" aria-live="assertive">
+      <div class="celeb-confeti" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="celebracion-barra-principal">
+        <div class="celebracion-cintillo-superior">
+          <span id="celeb-icono" class="icono-triunfo">🏆</span>
+          <strong id="celeb-titulo" class="titulo-celebracion">¡VICTORIA! 1.ER LUGAR</strong>
+          <span id="celeb-subtitulo" class="subtitulo-celebracion">· Vuelta triunfal</span>
+        </div>
+        <button id="btn-saltar-celebracion" type="button" class="btn-saltar-triunfo" aria-label="Continuar a resultados">
+          Resultados ➔
+        </button>
+      </div>
+      <div id="celeb-podio-chips" class="celeb-podio-chips" aria-label="Podio de ganadores"></div>
+    </div>
+
+    <!-- FILA INFERIOR DEL HUD: Caja de Poder a la izquierda + Velocímetro Sutil en el centro + Monedas y Top 3 a la derecha -->
+    <div class="hud-inferior-info">
+      <div class="hud-poder-esquina">
+        <span id="hud-escudo-badge" class="hud-escudo-badge oculto">🛡️ 8.0s</span>
+        <div id="hud-poder-estado" class="hud-poder-estado oculto">
+          <span id="hud-poder-estado-texto">⚡ RAYO · 2.5s</span>
+          <div class="hud-poder-barra-bg">
+            <div id="hud-poder-barra-fill" class="hud-poder-barra-fill"></div>
+          </div>
+        </div>
+        <span id="hud-lock-badge" class="hud-lock-badge oculto" aria-live="polite">🎯 BLANCO</span>
+        <span id="hud-item-nombre" class="nombre-item-esquina oculto"></span>
+        <button id="hud-item-slot" type="button" class="hud-item-caja-cuadrada" aria-label="Activar poder equipado" aria-live="polite">
+          <span id="hud-item-icono" class="icono-item">✨</span>
+          <span id="hud-item-doble" class="hud-item-doble oculto" aria-hidden="true">×2</span>
+        </button>
+      </div>
+
+      <!-- VELOCÍMETRO CELESTIAL SUTIL (Toque de realismo arcade en celeste Bless) -->
+      <div id="hud-tacometro" class="hud-tacometro-sutil" aria-label="Velocímetro">
+        <div class="taco-contenedor-arco">
+          <svg class="taco-svg" viewBox="0 0 110 65" width="110" height="65" aria-hidden="true">
+            <defs>
+              <linearGradient id="gradienteTaco" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="70%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <!-- Arco base translúcido -->
+            <path d="M 14 56 A 41 41 0 0 1 96 56" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Arco dinámico activo -->
+            <path id="taco-arco-relleno" d="M 14 56 A 41 41 0 0 1 96 56" fill="none" stroke="url(#gradienteTaco)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="129" stroke-dashoffset="129"/>
+            <!-- Aguja analógica celestial -->
+            <line id="taco-aguja" x1="55" y1="56" x2="18" y2="56" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="55" cy="56" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+          <div class="taco-lectura-digital">
+            <span id="hud-velocidad" class="taco-kmh-num">0</span>
+            <span class="taco-kmh-unidad">KM/H</span>
+          </div>
+        </div>
+        <div id="taco-boost-badge" class="taco-boost-badge oculto">⚡ BOOST</div>
+        <div id="hud-drift-barra" class="hud-drift-barra oculto" aria-hidden="true">
+          <div id="hud-drift-fill" class="hud-drift-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-clasificacion-esquina">
+        <div class="hud-monedas-pill" aria-label="Monedas acumuladas">
+          <strong id="hud-monedas">0</strong> <span class="moneda-icono">🪙</span>
+        </div>
+        <div id="hud-tabla-posiciones" class="hud-tabla-posiciones" aria-label="Clasificación en vivo Top 3"></div>
+      </div>
+    </div>
+
+    <!-- ZONAS TÁCTILES INVISIBLES (Operativas en pantallas táctiles sin estorbar la vista) -->
+    <div class="zonas-tactiles-pantalla" role="group" aria-label="Zonas de conducción de pantalla completa">
+      <button id="zona-lateral-izq" type="button" class="zona-lateral zona-izq" aria-label="Mantener para girar a la izquierda"></button>
+      <button id="zona-centro-poder" type="button" class="zona-centro-poder" aria-label="Tocar el centro de la pantalla para disparar el poder"></button>
+      <button id="zona-lateral-der" type="button" class="zona-lateral zona-der" aria-label="Mantener para girar a la derecha"></button>
+    </div>
+
+    <!-- CONTROLES TÁCTILES CLÁSICOS INFERIORES -->
+    <div class="controles-tactiles" role="group" aria-label="Controles táctiles de conducción">
+      <div class="grupo-volante">
+        <button id="btn-touch-izq" type="button" class="btn-touch" aria-label="Girar a la izquierda">◀</button>
+        <button id="btn-touch-der" type="button" class="btn-touch" aria-label="Girar a la derecha">▶</button>
+      </div>
+      <div class="grupo-pedales">
+        <div class="fila-pedales-top">
+          <button id="btn-touch-atras" type="button" class="btn-touch btn-touch-atras" aria-label="Mirar hacia atrás" title="Retrovisor">👁️</button>
+          <button id="btn-touch-item" type="button" class="btn-touch btn-touch-poder" aria-label="Usar poder">✨ PODER</button>
+        </div>
+        <div class="fila-pedales">
+          <button id="btn-touch-frenar" type="button" class="btn-touch btn-touch-freno" aria-label="Frenar o reversa">FRENO</button>
+          <button id="btn-touch-derrape" type="button" class="btn-touch btn-touch-derrape" aria-label="Mantener para derrapar y cargar Mini-Turbo">🌀 DERRAPE</button>
+          <button id="btn-touch-acelerar" type="button" class="btn-touch btn-touch-gas" aria-label="Acelerar">GAS</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE PAUSA (Compacto y Directo) -->
+  <section id="modal-pausa" class="pantalla oculto" role="dialog" aria-labelledby="titulo-pausa">
+    <div class="panel-celestial panel-compacto">
+      <span class="insignia-superior">⏸️ PAUSA</span>
+      <h2 id="titulo-pausa" class="titulo-principal" style="font-size: 1.5rem;">Bless Kart</h2>
+      <div id="pausa-tema-actual" class="pausa-tema-actual" aria-live="polite">🎵 Ahora suena: 🎹 Carrera de Fe · Calles de Oro</div>
+
+      <div class="acciones-menu">
+        <button id="btn-reanudar" type="button" class="btn-celestial btn-primario" aria-label="Reanudar carrera">
+          ▶ Continuar
+        </button>
+        <div class="acciones-secundarias-grid">
+          <button id="btn-pausa-reiniciar" type="button" class="btn-celestial btn-grid-item" aria-label="Reiniciar esta carrera">
+            🔄 Reiniciar
+          </button>
+          <button id="btn-pausa-mute" type="button" class="btn-celestial btn-grid-item" aria-label="Activar o silenciar sonido">
+            🔊 Sonido: SÍ
+          </button>
+          <button id="btn-pausa-foto" type="button" class="btn-celestial btn-grid-item btn-pausa-foto" aria-label="Abrir Modo Foto 360 grados para admirar el circuito y guardar postal">
+            📸 Foto 360°
+          </button>
+          <button id="btn-salir-menu" type="button" class="btn-celestial btn-grid-item" aria-label="Salir al menú principal">
+            🏠 Salir
+          </button>
+        </div>
+      </div>
+
+      <details class="ajustes-desplegable pausa-extras">
+        <summary class="btn-ajustes-toggle">🎛️ Volumen, Lado y Teclas</summary>
+        <div class="mezclador-audio-bloque mezclador-pausa" role="group" aria-label="Mezclador rápido de volumen">
+          <label class="mezclador-fila">
+            <span>🎵 Música <strong id="lbl-vol-musica-pausa">100%</strong></span>
+            <input id="range-vol-musica-pausa" type="range" min="0" max="100" step="5" value="100" aria-label="Volumen de la música">
+          </label>
+          <label class="mezclador-fila">
+            <span>🔊 Efectos <strong id="lbl-vol-sfx-pausa">100%</strong></span>
+            <input id="range-vol-sfx-pausa" type="range" min="0" max="100" step="5" value="100" aria-label="Volumen de efectos y motor">
+          </label>
+        </div>
+        <button id="btn-pausa-lado-poder" type="button" class="btn-celestial btn-secundario" style="width:100%; margin-bottom:0.55rem;" aria-pressed="false" aria-label="Cambiar el botón lateral de poder entre derecha e izquierda">
+          🎯 Botón Poder: Derecha
+        </button>
+        <div class="pausa-controles-guia" aria-label="Guía rápida de controles">
+          <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Girar · <kbd>Shift</kbd>/<kbd>E</kbd> Derrapar · <kbd>Espacio</kbd> Poder</span>
+          <span><kbd>B</kbd> Atrás · <kbd>H</kbd> Claxon · <kbd>R</kbd> Reubicar · <kbd>F</kbd> Foto · <kbd>M</kbd> Sonido</span>
+          <span>🎮 Stick: Girar · RB/LB: Derrape · X/Y: Poder · Start: Pausa</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- OVERLAY DE MODO FOTO CELESTIAL 360° (Despejado, desde Pausa) -->
+  <section id="overlay-modo-foto" class="overlay-modo-foto oculto" role="region" aria-label="Modo Foto 360 grados">
+    <div id="foto-flash" class="foto-flash" aria-hidden="true"></div>
+    <div id="foto-estado-msg" class="foto-estado-msg oculto" role="status" aria-live="polite"></div>
+    <div id="foto-barra-ui" class="foto-barra-ui">
+      <p class="foto-ayuda-linea">🖱️ Arrastra o usa flechas para girar 360° · Rueda / +/- Zoom · <kbd>H</kbd> Ocultar barra · <kbd>Espacio</kbd> Postal</p>
+      <div class="foto-controles-fila">
+        <button id="btn-foto-capturar" type="button" class="btn-celestial btn-primario btn-foto-principal" aria-label="Guardar postal en formato PNG">
+          📸 Guardar Postal
+        </button>
+        <button id="btn-foto-zoom-mas" type="button" class="btn-celestial btn-secundario btn-foto-mini" aria-label="Acercar cámara" title="Acercar">➕</button>
+        <button id="btn-foto-zoom-menos" type="button" class="btn-celestial btn-secundario btn-foto-mini" aria-label="Alejar cámara" title="Alejar">➖</button>
+        <button id="btn-foto-firma" type="button" class="btn-celestial btn-secundario btn-foto-mini" aria-pressed="true" aria-label="Incluir firma de Bless Kart en la postal">✨ Firma: SÍ</button>
+        <button id="btn-foto-reset" type="button" class="btn-celestial btn-secundario btn-foto-mini" aria-label="Restablecer ángulo de cámara">🔄 Vista</button>
+        <button id="btn-foto-salir" type="button" class="btn-celestial btn-secundario btn-foto-mini" aria-label="Salir del Modo Foto y volver a Pausa">✕ Pausa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA DE RESULTADOS (Directa: Stats -> Botones -> Extras) -->
+  <section id="pantalla-resultados" class="pantalla oculto" role="dialog" aria-labelledby="titulo-resultados">
+    <div class="panel-celestial">
+      <p id="res-medalla-badge" class="insignia-superior">🏆 CARRERA COMPLETADA</p>
+      <h2 id="titulo-resultados" class="titulo-principal" style="font-size: 1.55rem;">Resultados</h2>
+      <p id="res-pista-info" class="subtitulo-menu res-pista-info"></p>
+
+      <div class="lista-resultados lista-resultados-grid">
+        <div class="fila-resultado">
+          <span>Posición</span>
+          <strong id="res-posicion">1º Lugar</strong>
+        </div>
+        <div class="fila-resultado">
+          <span>Tiempo</span>
+          <strong id="res-tiempo">00:00.0</strong>
+        </div>
+        <div class="fila-resultado">
+          <span>Premio</span>
+          <strong id="res-monedas">+100 🪙</strong>
+        </div>
+        <div class="fila-resultado">
+          <span>Récord</span>
+          <strong id="res-record">00:00.0</strong>
+        </div>
+      </div>
+
+      <div id="res-desafio-banner" class="res-desafio-banner oculto" aria-live="polite"></div>
+      <p id="res-mensaje-discipulado" class="res-mensaje-discipulado"></p>
+      <p id="res-desbloqueos" class="aviso-desbloqueo" aria-live="polite"></p>
+      <button id="btn-resultados-tienda" type="button" class="btn-celestial btn-resultados-tienda oculto" aria-label="Abrir Galería de Corredores para desbloquear nuevo piloto">
+        👑 Desbloquear Nuevo Corredor
+      </button>
+
+      <!-- Acciones Principales Inmediatamente Visibles -->
+      <div class="acciones-menu">
+        <button id="btn-volver-jugar" type="button" class="btn-celestial btn-primario" aria-label="Volver a jugar otra carrera">
+          🔄 Volver a jugar
+        </button>
+        <div class="acciones-secundarias-grid">
+          <button id="btn-siguiente-circuito" type="button" class="btn-celestial btn-grid-item oculto" aria-label="Correr el siguiente circuito">
+            ⏭️ Siguiente
+          </button>
+          <button id="btn-resultados-menu" type="button" class="btn-celestial btn-grid-item" aria-label="Ir al menú principal">
+            🏠 Menú
+          </button>
+        </div>
+        <button id="btn-compartir-record" type="button" class="btn-celestial btn-secundario btn-compartir-record" aria-label="Compartir o descargar postal PNG con tu récord">
+          📤 Compartir Postal PNG
+        </button>
+      </div>
+
+      <div id="res-gran-premio" class="res-gran-premio oculto" aria-label="Clasificación del Gran Premio"></div>
+      <div id="res-hazanas-chips" class="res-hazanas-chips oculto" aria-label="Resumen de la carrera"></div>
+
+      <div id="res-invitacion-historia" class="res-invitacion-historia oculto" aria-live="polite">
+        <p id="res-historia-texto" class="res-historia-texto">📖 <strong>Modo Historia:</strong> 13 capítulos con travesías escénicas y retos únicos.</p>
+        <button id="btn-resultados-historia" type="button" class="btn-celestial btn-resultados-historia">
+          ✨ Probar Historia (Cap. 1)
+        </button>
+      </div>
+
+      <div id="res-trivia-biblica" class="res-trivia-biblica oculto" aria-live="polite"></div>
+
+      <blockquote class="caja-versiculo caja-versiculo-resultados" aria-live="polite">
+        <p id="res-versiculo-texto">«He peleado la buena batalla, he terminado la carrera, he guardado la fe.»</p>
+        <cite id="res-versiculo-cita">— 2 Timoteo 4:7 (NBLA)</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       EXPANSIÓN ADITIVA: COPA NAVIDAD EN FAMILIA (RELEVOS + ÁRBOL GIGANTE)
+       ===================================================================== -->
+  <section id="pantalla-copa-navidad" class="cn-overlay-modal oculto" role="dialog" aria-modal="true" aria-labelledby="cn-titulo-modal">
+    <div class="cn-panel">
+      <div class="cn-cabecera">
+        <h2 id="cn-titulo-modal" class="cn-titulo">🎄 Copa Navidad</h2>
+        <button id="btn-cerrar-copa-navidad" type="button" class="cn-host-btn" aria-label="Volver al menú principal">✕ Menú</button>
+      </div>
+      <p class="cn-subtitulo">Corre <strong>Sendero de la Estrella</strong> en relevos familiares o proyecta el <strong>Árbol Comunitario</strong>.</p>
+
+      <div class="cn-vistas-selector" role="tablist" aria-label="Vistas de Copa Navidad">
+        <button id="cn-tab-celular" type="button" class="cn-vista-tab activo" role="tab" aria-selected="true">
+          📱 Jugar en Celular
+        </button>
+        <button id="cn-tab-arbol" type="button" class="cn-vista-tab" role="tab" aria-selected="false">
+          📺 Árbol Gigante
+        </button>
+      </div>
+
+      <div class="cn-campo">
+        <label for="cn-input-equipo" class="cn-label">👨‍👩‍👧 Equipo o Familia:</label>
+        <input id="cn-input-equipo" type="text" class="cn-input" maxlength="28" placeholder="Ej. Mesa 3 o Familia Pérez">
+      </div>
+
+      <div class="cn-campo">
+        <span class="cn-label">🤝 Pilotos (2 vueltas c/u):</span>
+        <div class="cn-pilotos-grid" role="group" aria-label="Cantidad de pilotos">
+          <button id="cn-pilotos-1" type="button" class="cn-piloto-btn">👤 1 Piloto<br><small>2 vueltas</small></button>
+          <button id="cn-pilotos-2" type="button" class="cn-piloto-btn activo">👥 2 Pilotos<br><small>4 vueltas</small></button>
+          <button id="cn-pilotos-3" type="button" class="cn-piloto-btn">👨‍👩‍👧 3 Pilotos<br><small>6 vueltas</small></button>
+        </div>
+        <p id="cn-resumen-vueltas" class="cn-nota-vueltas">🤝 2 pilotos · 4 vueltas (pausa c/2 v.)</p>
+      </div>
+
+      <div class="cn-switches-grid">
+        <button id="cn-toggle-suave" type="button" class="cn-switch-btn activo" aria-pressed="true">
+          🛡️ Manejo Suave: SÍ
+        </button>
+        <button id="cn-toggle-movil" type="button" class="cn-switch-btn activo" aria-pressed="true">
+          📱 Modo Celular: SÍ
+        </button>
+      </div>
+
+      <details class="cn-evento-detalles">
+        <summary>✨ Personalizar cartel de pista (Opcional)</summary>
+        <div class="cn-campo" style="margin-top:0.55rem; margin-bottom:0;">
+          <input id="cn-input-evento-pista" type="text" class="cn-input" maxlength="42" value="Navidad en Familia" aria-label="Texto del cartel del evento">
+          <div class="cn-presets-fila">
+            <button id="cn-preset-familia" type="button" class="cn-chip-preset">🎄 Navidad en Familia</button>
+            <button id="cn-preset-baby" type="button" class="cn-chip-preset">👶 Sarai Hadasa - Baby Shower</button>
+          </div>
+        </div>
+      </details>
+
+      <button id="cn-btn-iniciar-relevo" type="button" class="cn-btn-principal">
+        🚦 ¡A Correr por una Estrella!
+      </button>
+      <button id="cn-btn-abrir-arbol-gigante" type="button" class="cn-btn-secundario oculto">
+        📺 Proyectar Árbol Comunitario
+      </button>
+    </div>
+  </section>
+
+  <!-- Pausa Automática de Cambio de Piloto cada 2 Vueltas -->
+  <section id="modal-relevo-navidad" class="cn-overlay-modal oculto" role="dialog" aria-modal="true" aria-labelledby="cn-relevo-titulo">
+    <div class="cn-panel cn-relevo-panel">
+      <h2 id="cn-relevo-titulo" class="cn-titulo">🎉 ¡CAMBIO DE PILOTO!</h2>
+      <p class="cn-subtitulo" style="font-size:1rem; color:#fef9c3; margin-top:0.35rem;">
+        Pasa el teléfono a tu compañero 🙌<br>
+        <strong id="cn-relevo-turno">Turno del Piloto 2 de 2 · Vueltas 3 y 4</strong>
+      </p>
+      <div class="cn-relevo-stats">
+        <div>
+          <span class="cn-podio-tiempo-lbl">TIEMPO ACUMULADO</span>
+          <span id="cn-relevo-tiempo" class="cn-relevo-tiempo">00:00.00</span>
+        </div>
+        <div>
+          <span class="cn-podio-tiempo-lbl">POSICIÓN</span>
+          <strong id="cn-relevo-puesto" style="font-size:1.15rem; color:#86efac;">1.° lugar actual</strong>
+        </div>
+      </div>
+      <div class="cn-switches-bloque">
+        <button id="cn-relevo-btn-suave" type="button" class="cn-switch-btn activo" aria-pressed="true">
+          🛡️ Manejo Suave para este piloto: ACTIVADO
+        </button>
+      </div>
+      <button id="cn-relevo-btn-listo" type="button" class="cn-btn-principal">
+        🏁 ¡Listo, a correr! (3-2-1)
+      </button>
+    </div>
+  </section>
+
+  <!-- Tarjeta de Podio para Captura / WhatsApp -->
+  <section id="modal-podio-navidad" class="cn-overlay-modal oculto" role="dialog" aria-modal="true" aria-labelledby="cn-podio-medalla">
+    <div id="cn-podio-card-wrap" class="cn-podio-tarjeta es-podio">
+      <div id="cn-podio-evento-tag" class="cn-podio-evento">🎄 Navidad en Familia</div>
+      <div id="cn-podio-medalla" class="cn-podio-medalla">🥇 ¡1.° LUGAR EN EL PODIO!</div>
+      <div id="cn-podio-equipo" class="cn-podio-equipo">Familia Celestial</div>
+
+      <div id="cn-podio-badge-estrella" class="cn-podio-estrella-badge">
+        ★ +1 Estrella para el Árbol
+      </div>
+
+      <div class="cn-podio-tiempo-box">
+        <span class="cn-podio-tiempo-lbl">TIEMPO TOTAL DE CARRERA</span>
+        <span id="cn-podio-tiempo" class="cn-podio-tiempo-val">01:38.42</span>
+        <span id="cn-podio-detalle-vueltas" class="cn-podio-vueltas">2 pilotos en relevo · 4 vueltas totales</span>
+      </div>
+
+      <div class="cn-podio-verso-box">
+        <p id="cn-podio-versiculo-texto" class="cn-podio-verso-txt">«Cuando vieron la estrella, se regocijaron mucho con gran alegría.»</p>
+        <span id="cn-podio-versiculo-cita" class="cn-podio-verso-cita">— Mateo 2:10 (NBLA)</span>
+      </div>
+
+      <p id="cn-podio-nota-pie" class="cn-podio-pie">
+        📲 Toma captura o comparte esta tarjeta por WhatsApp para sumar tu estrella al árbol
+      </p>
+      <p id="cn-podio-sugerencia-suave" class="cn-podio-pie oculto" style="color:#86efac;">
+        💡 Sugerencia: activa <strong>Manejo Suave</strong> para llegar más fácil al podio.
+      </p>
+
+      <button id="cn-btn-compartir-whatsapp" type="button" class="cn-btn-whatsapp">
+        📲 Guardar / Compartir por WhatsApp
+      </button>
+      <button id="cn-btn-suave-reintentar" type="button" class="cn-btn-principal oculto" style="margin-bottom:0.5rem;">
+        🛡️ Activar Manejo Suave e Intentar de Nuevo
+      </button>
+      <button id="cn-btn-podio-repetir" type="button" class="cn-btn-secundario">
+        🎄 Nueva carrera / Otro equipo
+      </button>
+      <button id="cn-btn-podio-menu" type="button" class="cn-btn-secundario">
+        🏠 Volver al Menú Principal
+      </button>
+    </div>
+  </section>
+
+  <!-- Vista (B): Pantalla Gigante — Árbol Comunitario (100% Local) -->
+  <section id="pantalla-arbol-comunitario" class="cn-pantalla-arbol oculto" aria-label="Árbol Comunitario en Pantalla Gigante">
+    <canvas id="canvas-arbol-comunitario"></canvas>
+
+    <div class="cn-arbol-hud-top">
+      <h2 id="cn-arbol-titulo-evento" class="cn-arbol-evento-titulo">🎄 Navidad en Familia</h2>
+      <div class="cn-arbol-progreso-pill">
+        <span id="cn-arbol-contador-texto" class="cn-arbol-contador">★ 0 / 15 Estrellas en el Árbol</span>
+        <div class="cn-arbol-barra-bg">
+          <div id="cn-arbol-barra-fill" class="cn-arbol-barra-fill"></div>
+        </div>
+      </div>
+      <div>
+        <div id="cn-arbol-record-banner" class="cn-arbol-record-card oculto">
+          <span id="cn-arbol-record-texto">🏆 Mejor Tiempo WhatsApp: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="cn-arbol-climax-banner" class="cn-arbol-climax oculto" role="status" aria-live="polite">
+      <h3 id="cn-arbol-climax-titulo">🌟 ¡Bienvenida Sarai Hadasa! 🌟</h3>
+      <p id="cn-arbol-climax-verso">«Un don del Señor son los hijos, y recompensa es el fruto del vientre.»</p>
+      <span id="cn-arbol-climax-cita">— Salmos 127:3 (NBLA)</span>
+    </div>
+
+    <button id="cn-btn-toggle-host" type="button" class="cn-btn-toggle-host" title="Atajo de teclado: H">
+      👁️ Ocultar Barra [H]
+    </button>
+
+    <div id="cn-arbol-host-bar" class="cn-arbol-host-bar" role="toolbar" aria-label="Controles del anfitrión">
+      <div class="cn-host-grupo">
+        <button id="cn-btn-mas-estrella" type="button" class="cn-host-btn primario">★ +1 Estrella</button>
+        <button id="cn-btn-menos-estrella" type="button" class="cn-host-btn">-1</button>
+      </div>
+
+      <div class="cn-host-grupo">
+        <span>Meta:</span>
+        <button id="cn-btn-meta-10" type="button" class="cn-host-btn">10</button>
+        <button id="cn-btn-meta-15" type="button" class="cn-host-btn activo">15</button>
+        <button id="cn-btn-meta-20" type="button" class="cn-host-btn">20</button>
+        <input id="cn-input-meta-libre" type="number" min="1" max="999" value="15" class="cn-host-input corto" aria-label="Meta libre de estrellas">
+      </div>
+
+      <div class="cn-host-grupo">
+        <span>🏆 Récord:</span>
+        <input id="cn-input-record-nombre" type="text" maxlength="28" placeholder="Equipo líder" class="cn-host-input" aria-label="Equipo con mejor tiempo">
+        <input id="cn-input-record-tiempo" type="text" maxlength="16" placeholder="01:38.42" class="cn-host-input" style="width:5.4rem;" aria-label="Mejor tiempo recibido">
+      </div>
+
+      <div class="cn-host-grupo">
+        <span>Evento:</span>
+        <input id="cn-input-host-evento" type="text" maxlength="42" value="Navidad en Familia" class="cn-host-input" style="width:9.8rem;" aria-label="Mensaje del evento">
+        <button id="cn-host-preset-fam" type="button" class="cn-host-btn" title="Preset Navidad en Familia">🎄</button>
+        <button id="cn-host-preset-sarai" type="button" class="cn-host-btn" title="Preset Sarai Hadasa - Baby Shower">👶 Sarai</button>
+        <select id="cn-select-verso-final" class="cn-host-input" style="width:8.6rem;" aria-label="Versículo de cierre">
+          <option value="nv_4">Números 6:24-26</option>
+          <option value="nv_1">Salmos 127:3</option>
+          <option value="nv_2">Lucas 2:11</option>
+          <option value="nv_3">Mateo 2:10</option>
+        </select>
+      </div>
+
+      <div class="cn-host-grupo">
+        <button id="cn-btn-correr-gran-final" type="button" class="cn-host-btn final">🏁 Correr Gran Final</button>
+        <button id="cn-btn-encender-final" type="button" class="cn-host-btn primario">🌟 Encender Estrella Final</button>
+        <button id="cn-btn-ensayar-final" type="button" class="cn-host-btn" title="Ensayar animación, sonido y versículo sin alterar el conteo real de estrellas">✨ Ensayar</button>
+        <button id="cn-btn-arbol-mute" type="button" class="cn-host-btn" aria-pressed="false">🔊 Sonido ON [M]</button>
+        <button id="cn-btn-arbol-salir" type="button" class="cn-host-btn">⬅ Volver</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orden estricto de carga (file:// compatible, sin ES Modules) -->
+  <script src="lib/three.min.js?v=9"></script>
+  <script src="js/config.js?v=81"></script>
+  <script src="js/storage.js?v=81"></script>
+  <script src="js/audio.js?v=81"></script>
+  <script src="js/world/skybox.js?v=81"></script>
+  <script src="js/world/biomes/track-planeta.js?v=81"></script>
+  <script src="js/world/biomes/track-alba.js?v=81"></script>
+  <script src="js/world/biomes/track-finca.js?v=81"></script>
+  <script src="js/world/biomes/track-estrella.js?v=81"></script>
+  <script src="js/world/track.js?v=81"></script>
+  <script src="js/entities/items.js?v=81"></script>
+  <script src="js/entities/player.js?v=81"></script>
+  <script src="js/entities/ai-rival.js?v=81"></script>
+  <script src="js/ui/hud.js?v=81"></script>
+  <script src="js/story.js?v=81"></script>
+  <script src="js/copa-navidad.js?v=81"></script>
+  <script src="js/game.js?v=81"></script>
+</body>
+</html>

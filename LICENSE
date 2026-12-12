@@ -1,0 +1,86 @@
+BLESS KART — LA NUEVA JERUSALÉN
+Licencia de Código Disponible con Umbral Comercial (Source-Available v1.0)
+
+Copyright (c) 2026 Efraín G.B.
+Todos los derechos reservados fuera de los permisos expresamente concedidos abajo.
+
+===============================================================================
+RESUMEN LEGIBLE (NO SUSTITUYE EL TEXTO LEGAL INFERIOR)
+===============================================================================
+- Puedes ver, estudiar, jugar, bifurcar (fork), replicar, modificar, alojar y
+  compartir el código fuente de forma gratuita para uso personal, familiar,
+  educativo, eclesiástico/ministerial o sin fines de lucro.
+- También puedes usarlo en proyectos comerciales pequeños siempre que los
+  ingresos brutos anuales relacionados con este software NO superen USD $10,000.
+- Si generas ingresos brutos superiores a USD $10,000 en cualquier período de
+  12 meses consecutivos, debes acordar una Licencia Comercial escrita con el
+  titular del copyright.
+- Debes mantener intactos los avisos de copyright, esta licencia y el archivo
+  THIRD_PARTY_NOTICES.md en cualquier copia o réplica derivada, y retirar o
+  reemplazar las dedicatorias personales a Susi si publicas una versión derivada.
+
+===============================================================================
+TÉRMINOS Y CONDICIONES DE LA LICENCIA
+===============================================================================
+
+1. Definiciones
+   - "Software": el código fuente, estilos, diseño de pistas, textos originales
+     y recursos propios de "Bless Kart — La Nueva Jerusalén", excluyendo
+     bibliotecas y textos de terceros listados en THIRD_PARTY_NOTICES.md.
+   - "Licenciante": Efraín G.B., titular de los derechos de autor del Software.
+   - "Umbral Comercial": USD $10,000 (diez mil dólares estadounidenses) en
+     ingresos brutos acumulados durante cualquier período continuo de doce (12)
+     meses, generados directa o indirectamente por el Software o por obras
+     derivadas (incluyendo ventas, suscripciones, compras integradas, anuncios,
+     patrocinios o servicios de hospedaje comercial).
+
+2. Concesión de Licencia Gratuita (Uso No Comercial, Réplicas y Pequeña Escala)
+   Sujeto al cumplimiento íntegro de esta Licencia, el Licenciante concede un
+   permiso mundial, no exclusivo y libre de regalías para usar, copiar,
+   estudiar, bifurcar (fork), adaptar, modificar, hospedar en línea y
+   redistribuir el Software en forma de código fuente o ejecutable únicamente
+   bajo cualquiera de las siguientes condiciones:
+   (a) Uso personal, doméstico, académico, educativo, eclesiástico, ministerial
+       o sin fines de lucro (incluyendo réplicas comunitarias o escolares); o
+   (b) Uso comercial cuyo volumen de ingresos brutos no exceda el Umbral
+       Comercial de USD $10,000 anuales.
+
+3. Licencia Comercial Obligatoria al Superar el Umbral
+   Si usted, su empresa u organización supera el Umbral Comercial, la concesión
+   gratuita de la Sección 2(b) cesará automáticamente y deberá obtener una
+   Licencia Comercial separada por escrito con el Licenciante para continuar
+   explotando comercialmente el Software o sus obras derivadas.
+
+4. Condiciones de Redistribución y Atribución
+   Toda redistribución del Software o de obras derivadas debe:
+   (a) Incluir una copia íntegra de este archivo LICENSE y del archivo
+       THIRD_PARTY_NOTICES.md;
+   (b) Conservar todos los avisos de derechos de autor originales;
+   (c) Indicar de manera visible cualquier modificación realizada sobre los
+       archivos originales;
+   (d) No utilizar la marca "Bless Kart", sus logotipos propios ni las cartas o
+       dedicatorias personales dirigidas a Susi en réplicas públicas o productos
+       derivados de terceros sin autorización previa por escrito. Si replicas
+       públicamente este proyecto para adaptarlo a tu propia comunidad o fin,
+       debes cambiar o retirar dichas dedicatorias personales e identidad propia.
+
+5. Componentes y Textos de Terceros
+   El Software incluye componentes de terceros (como Three.js bajo Licencia MIT)
+   y citas bíblicas (NBLA) sujetos a sus respectivas licencias y términos,
+   detallados en THIRD_PARTY_NOTICES.md. Nada en esta Licencia restringe los
+   derechos otorgados por dichas licencias de terceros sobre sus respectivos
+   componentes.
+
+6. Exclusión de Garantías y Limitación de Responsabilidad
+   EL SOFTWARE SE PROPORCIONA "TAL CUAL" ("AS IS"), SIN GARANTÍAS DE NINGÚN
+   TIPO, EXPRESAS O IMPLÍCITAS, INCLUYENDO PERO NO LIMITADO A GARANTÍAS DE
+   COMERCIABILIDAD, IDONEIDAD PARA UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN.
+   EN NINGÚN CASO EL LICENCIANTE SERÁ RESPONSABLE POR DAÑOS DIRECTOS,
+   INDIRECTOS, INCIDENTALES, ESPECIALES O CONSECUENTES DERIVADOS DEL USO O LA
+   IMPOSIBILIDAD DE USO DEL SOFTWARE.
+
+7. Contacto para Licencia Comercial
+   Para solicitar una licencia comercial por encima del Umbral Comercial o
+   acordar permisos especiales, contacta directamente al Licenciante (Efraín G.B.)
+   en efraingbtech@gmail.com o a través del repositorio oficial:
+   https://github.com/efraingb/bless-kart
